@@ -21,27 +21,37 @@ export function ContactForm() {
     setStatus("sending");
     setErrors({});
     setMessage("");
+    // Client-side validation (static site: no server).
+    const errs: Record<string, string> = {};
+    if (String(data.name ?? "").trim().length < 2) errs.name = "Please enter your name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(data.email ?? "").trim())) errs.email = "Please enter a valid email address.";
+    if (String(data.message ?? "").trim().length < 10) errs.message = "Please write a little more (at least 10 characters).";
+    if (Object.keys(errs).length) {
+      setErrors(errs);
+      form.current?.querySelector<HTMLElement>(`[name="${Object.keys(errs)[0]}"]`)?.focus();
+      setMessage("Please check the highlighted fields.");
+      setStatus("error");
+      return;
+    }
+    if (data.website) return; // honeypot
+    // Set NEXT_PUBLIC_CONTACT_ENDPOINT (e.g. a Formspree form URL) at build time to enable delivery.
+    const endpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT;
+    if (!endpoint) {
+      setMessage("Online enquiries are temporarily unavailable. Please try again later.");
+      setStatus("error");
+      return;
+    }
     try {
-      const r = await fetch("/api/contact", {
+      const r = await fetch(endpoint, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify(data),
       });
-      const j = await r.json();
-      if (r.ok && j.ok) {
-        setStatus("sent");
-        form.current?.reset();
-        return;
-      }
-      if (j.errors) {
-        setErrors(j.errors);
-        const first = Object.keys(j.errors)[0];
-        form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
-      }
-      setMessage(j.error ?? "Please check the highlighted fields.");
-      setStatus("error");
+      if (!r.ok) throw new Error(String(r.status));
+      setStatus("sent");
+      form.current?.reset();
     } catch {
-      setMessage("Something went wrong. Please try again.");
+      setMessage("We couldn't send your message. Please try again shortly.");
       setStatus("error");
     }
   }
