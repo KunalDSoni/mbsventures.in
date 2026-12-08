@@ -120,7 +120,9 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
   const navigate = useCallback(
     (href: string) => {
       const url = new URL(href, window.location.href);
-      const samePath = url.pathname === window.location.pathname;
+      const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
+      const current = window.location.pathname.slice(base.length).replace(/\/$/, "") || "/";
+      const samePath = url.pathname === current;
       if (samePath) {
         if (url.hash) scrollTo(url.hash);
         else scrollTo(0);

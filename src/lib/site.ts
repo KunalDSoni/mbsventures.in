@@ -1,6 +1,6 @@
 export const site = {
   name: "MBS Ventures",
-  url: "https://mbsventures.in",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://kunaldsoni.github.io/mbsventures.in",
   description:
     "MBS Ventures is the group behind thirteen operating companies across business and workforce services, financial services, infrastructure, food and hospitality, and education — operating across India, the USA and Australia.",
   /**
