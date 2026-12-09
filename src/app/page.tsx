@@ -8,6 +8,7 @@ import { CompanyIndex } from "@/components/sq/CompanyIndex";
 import { LatestList } from "@/components/sq/Chronicle";
 import { Promo } from "@/components/lb/Promo";
 import { SectorAccordion } from "@/components/lb/SectorAccordion";
+import { GrowBand } from "@/components/lb/GrowBand";
 
 const n = (id: Parameters<typeof companiesInSector>[0]) => companiesInSector(id).length;
 
@@ -87,6 +88,8 @@ export default function Home() {
       <section className="sq-wrap" aria-label="Stories from the group">
         <StoryGrid stories={stories} />
       </section>
+
+      <GrowBand />
 
       <section className="sq-wrap sq-section" aria-labelledby="founders-title">
         <SectionHead label="Our founders" link={{ href: "/founders", text: "Meet the founders" }} />
