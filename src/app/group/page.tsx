@@ -3,6 +3,7 @@ import { facts, sectors } from "@/lib/data";
 import { Words } from "@/components/sq/ui";
 import { GeoIntro } from "@/components/lb/GeoIntro";
 import { StatRows } from "@/components/lb/StatRows";
+import { StackCards } from "@/components/lb/StackCards";
 import { SideNav } from "@/components/lb/SideNav";
 import { SectorAccordion } from "@/components/lb/SectorAccordion";
 import { Band } from "@/components/lb/Band";
@@ -75,6 +76,12 @@ export default function GroupPage() {
           <SideNav items={sections} />
         </div>
       </div>
+      <section className="sq-wrap st-section" aria-labelledby="reach-title">
+        <h2 id="reach-title" className="lb-h2 st-section__title" data-sq-reveal>
+          A diversified group of operating companies, built since {facts.firstYear}
+        </h2>
+        <StackCards />
+      </section>
       <Band href="/portfolio" label="Our portfolio" />
     </>
   );
