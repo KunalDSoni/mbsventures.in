@@ -1,7 +1,7 @@
 "use client";
 
 import Lenis from "lenis";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -13,7 +13,6 @@ import {
   type ReactNode,
 } from "react";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
-import { Monogram } from "@/components/ui/Logo";
 
 type ExperienceCtx = {
   lenis: Lenis | null;
@@ -33,11 +32,11 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : use
 
 export function ExperienceProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [lenis, setLenis] = useState<Lenis | null>(null);
-  const overlay = useRef<HTMLDivElement>(null);
-  const pending = useRef<{ hash: string | null } | null>(null);
-  const first = useRef(true);
+  const lenisRef = useRef<Lenis | null>(null);
+  useEffect(() => {
+    lenisRef.current = lenis;
+  }, [lenis]);
 
   /* ── Smooth scroll ─────────────────────────────────────── */
   useEffect(() => {
@@ -74,53 +73,40 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
     [lenis]
   );
 
-  /* ── Intro sequence (first load only) ──────────────────── */
+  /* ── First load ────────────────────────────────────────── */
+  // Reference default layout: the page loader reports "ready" 200ms after mount and the
+  // menu bar drops in at 1.5s (y −40 → 0, opacity 0 → 1, power2.out, 2s). No overlay.
   useIsoLayoutEffect(() => {
-    const el = overlay.current;
-    if (!el) return;
     const reduce = prefersReducedMotion();
-    const seen = sessionStorage.getItem("mbs-intro") === "1";
-    if (reduce || seen) {
-      gsap.set(el, { autoAlpha: 0 });
+    const ready = () => {
       document.documentElement.dataset.ready = "1";
       window.dispatchEvent(new Event("mbs:ready"));
+    };
+    const menu = () => {
+      document.documentElement.dataset.menu = "1";
+      window.dispatchEvent(new Event("mbs:menu-enter"));
+    };
+    if (reduce) {
+      ready();
+      menu();
       return;
     }
-    sessionStorage.setItem("mbs-intro", "1");
-    const tl = gsap.timeline({
-      delay: 0.15,
-      onComplete: () => {
-        gsap.set(el, { autoAlpha: 0 });
-      },
-    });
-    tl.fromTo(
-      el.querySelectorAll("[data-intro-char]"),
-      { yPercent: 110 },
-      { yPercent: 0, duration: 1, stagger: 0.035, ease: "expo.out" }
-    )
-      .fromTo(
-        el.querySelector("[data-intro-bar]"),
-        { scaleX: 0 },
-        { scaleX: 1, duration: 0.9, ease: "power3.inOut" },
-        0.2
-      )
-      .to(el.querySelector("[data-intro-inner]"), { yPercent: -30, autoAlpha: 0, duration: 0.7, ease: "power3.in" }, "+=0.15")
-      .call(() => {
-        document.documentElement.dataset.ready = "1";
-        window.dispatchEvent(new Event("mbs:ready"));
-      })
-      .to(el, { clipPath: "inset(0% 0% 100% 0%)", duration: 1.05, ease: "expo.inOut" }, "<-0.1");
-    // Failsafe: never hold the page behind the intro (e.g. a long shader compile on slow GPUs).
-    const failsafe = window.setTimeout(() => {
-      if (tl.progress() < 1) tl.progress(1);
-    }, 4500);
+    const t1 = window.setTimeout(ready, 200);
+    const t2 = window.setTimeout(menu, 1500);
     return () => {
-      window.clearTimeout(failsafe);
-      tl.kill();
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
     };
   }, []);
 
   /* ── Page transitions ──────────────────────────────────── */
+  // Reference: the leaving page fades out (autoAlpha 1 → 0, .25s, power4.out); 250ms after
+  // the new page mounts it fades in (.25s, delay .3s) and its loader reports ready.
+  const pageEls = () =>
+    [document.getElementById("main"), document.querySelector<HTMLElement>("body > footer, .cs-footer")].filter(
+      Boolean
+    ) as HTMLElement[];
+
   const navigate = useCallback(
     (href: string) => {
       const url = new URL(href, window.location.href);
@@ -133,51 +119,51 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
         if (url.hash) history.replaceState(null, "", url.hash);
         return;
       }
-      const el = overlay.current;
-      if (!el || prefersReducedMotion()) {
+      if (prefersReducedMotion()) {
         router.push(href);
         return;
       }
-      pending.current = { hash: url.hash || null };
+      const hash = url.hash || null;
+      const from = window.location.pathname;
       lenis?.stop();
-      el.querySelector<HTMLElement>("[data-intro-inner]")?.style.setProperty("visibility", "hidden");
-      gsap
-        .timeline()
-        .set(el, { autoAlpha: 1, clipPath: "inset(100% 0% 0% 0%)" })
-        .to(el, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "expo.inOut" })
-        .fromTo(
-          el.querySelector("[data-mark]"),
-          { autoAlpha: 0, scale: 0.85 },
-          { autoAlpha: 1, scale: 1, duration: 0.4 },
-          "-=0.25"
-        )
-        .call(() => router.push(url.pathname + url.search, { scroll: false }));
+      const els = pageEls();
+      gsap.fromTo(
+        els,
+        { autoAlpha: 1 },
+        {
+          autoAlpha: 0,
+          duration: 0.25,
+          ease: "power4.out",
+          onComplete: () => {
+            router.push(url.pathname + url.search, { scroll: false });
+            // Enter once the new route is live: 250ms after mount, fade in (.25s, delay .3s).
+            const t0 = performance.now();
+            const wait = () => {
+              if (window.location.pathname === from && performance.now() - t0 < 4000) return requestAnimationFrame(wait);
+              window.scrollTo(0, 0);
+              lenisRef.current?.scrollTo(0, { immediate: true, force: true });
+              window.setTimeout(() => {
+                ScrollTrigger.refresh();
+                gsap.to(pageEls(), {
+                  autoAlpha: 1,
+                  duration: 0.25,
+                  delay: 0.3,
+                  onComplete: () => {
+                    gsap.set(pageEls(), { clearProps: "opacity,visibility" });
+                    lenisRef.current?.start();
+                    if (hash) setTimeout(() => scrollTo(hash), 50);
+                  },
+                });
+              }, 250);
+            };
+            requestAnimationFrame(wait);
+          },
+        }
+      );
     },
     [lenis, router, scrollTo]
   );
 
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    const el = overlay.current;
-    window.scrollTo(0, 0);
-    lenis?.scrollTo(0, { immediate: true, force: true });
-    lenis?.start();
-    requestAnimationFrame(() => ScrollTrigger.refresh());
-    const p = pending.current;
-    pending.current = null;
-    if (!el || !p) return;
-    gsap
-      .timeline({ delay: 0.12 })
-      .to(el.querySelector("[data-mark]"), { autoAlpha: 0, duration: 0.25 })
-      .to(el, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.85, ease: "expo.inOut" }, "<")
-      .set(el, { autoAlpha: 0 })
-      .call(() => {
-        if (p.hash) setTimeout(() => scrollTo(p.hash!), 50);
-      });
-  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Native anchor on first load */
   useEffect(() => {
@@ -186,40 +172,9 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [lenis, scrollTo]);
 
-  const word = "MBS Ventures";
-
   return (
     <Ctx.Provider value={{ lenis, navigate, scrollTo }}>
       {children}
-      <div
-        ref={overlay}
-        aria-hidden="true"
-        className="intro-overlay pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-ultra text-white"
-        style={{ clipPath: "inset(0% 0% 0% 0%)" }}
-      >
-        <div
-          className="absolute inset-0 opacity-80"
-          style={{
-            background:
-              "radial-gradient(120% 80% at 50% 110%, #0c1033 0%, rgba(12,16,51,0) 60%), radial-gradient(60% 50% at 80% 0%, #5b63ff 0%, rgba(91,99,255,0) 70%)",
-          }}
-        />
-        <div data-intro-inner className="relative flex flex-col items-center gap-6">
-          <div className="t-h2 flex overflow-hidden">
-            {word.split("").map((ch, i) => (
-              <span key={i} data-intro-char className="inline-block whitespace-pre">
-                {ch}
-              </span>
-            ))}
-          </div>
-          <div className="h-px w-48 overflow-hidden bg-white/20">
-            <div data-intro-bar className="h-full w-full origin-left bg-white" />
-          </div>
-        </div>
-        <div data-mark className="invisible absolute">
-          <Monogram className="h-14 w-14" />
-        </div>
-      </div>
     </Ctx.Provider>
   );
 }

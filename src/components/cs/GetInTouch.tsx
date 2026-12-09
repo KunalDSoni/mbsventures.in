@@ -1,15 +1,22 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useRef } from "react";
 import { CsButton } from "./CsButton";
 
-const PrismField = dynamic(() => import("@/components/three/PrismField"), { ssr: false });
+const GlassBlades = dynamic(() => import("./fx/GlassBlades").then((m) => m.GlassBlades), { ssr: false });
 
-/** Reference ("get-in-touch"): white ground, radial glass blades, a 488px frosted card. */
+/**
+ * Reference ("get-in-touch"): white ground, a still, soft-focus ring of glass blades
+ * (a static image there, no motion), and a 488px frosted card.
+ */
 export function GetInTouch() {
+  const settled = useRef(1);
   return (
     <section className="cs-git" data-theme="dark" aria-labelledby="git-title">
-      <PrismField palette="frost" layout="crown" />
+      <div className="cs-git__art" aria-hidden="true">
+        <GlassBlades progress={settled} still />
+      </div>
       <div className="cs-git__card">
         <div className="cs-git__title-box">
           <h2 id="git-title" className="cs-git__title">

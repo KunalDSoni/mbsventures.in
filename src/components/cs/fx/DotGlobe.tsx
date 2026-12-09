@@ -6,14 +6,15 @@ import { useGL } from "./useGL";
 import { useCountries, loadedCountries, makeProj, pathFor } from "../geo";
 
 /**
- * Reference ("exchanges"): a dark globe drawn in tiny light dots, the active
- * region lit bright blue with a glow, the globe turning to each region in turn.
- * Land dots are sampled from world-atlas 110m on a Fibonacci sphere.
+ * Reference ("exchanges", a three.js particle globe): land drawn as a dust of tiny white
+ * particles of varied size and brightness (randomly scattered, no grid), no rim; the active
+ * region swells into a soft blue glow ("blob", cross-faded over .45s), the globe turning
+ * to each region in turn. Land is sampled from world-atlas 110m.
  */
 type Target = { country: string; lon: number; lat: number };
 
 const vert = /* glsl */ `
-  attribute float aHit; attribute float aSeed;
+  attribute float aHit; attribute float aSeed; attribute float aSize;
   uniform float uTime; uniform float uActive; uniform float uPx;
   varying float vHit; varying float vFront; varying float vTw;
   void main(){
@@ -23,7 +24,7 @@ const vert = /* glsl */ `
     float on = step(abs(aHit - uActive), 0.1);
     vHit = on;
     vTw = 0.65 + 0.35 * sin(uTime * 1.7 + aSeed * 40.0);
-    gl_PointSize = uPx * (on > 0.5 ? 3.4 : 1.25) * (18.0 / -mv.z);
+    gl_PointSize = uPx * (on > 0.5 ? 11.0 : aSize) * (18.0 / -mv.z);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -36,11 +37,11 @@ const frag = /* glsl */ `
     if (d > 0.5) discard;
     float core = smoothstep(0.5, 0.15, d);
     float glow = smoothstep(0.5, 0.0, d);
-    vec3 land = vec3(0.62, 0.68, 0.95);
-    vec3 hot = vec3(0.16, 0.26, 1.0);
+    vec3 land = vec3(0.93, 0.95, 1.0);
+    vec3 hot = vec3(0.12, 0.3, 1.0);
     float h = vHit * uMix;
     vec3 col = mix(land, hot, h);
-    float a = vFront * mix(0.5 * vTw * core, 0.55 * glow + 0.45 * core, h);
+    float a = vFront * mix(0.75 * vTw * core, 0.16 * glow * glow + 0.05 * core, h);
     gl_FragColor = vec4(col, a);
     #include <colorspace_fragment>
   }
@@ -70,24 +71,12 @@ export function DotGlobe({ targets, active }: { targets: Target[]; active: numbe
       tilt.position.y = -8.5;
       scene.add(tilt);
 
-      // faint body + rim glow
+      // dark body (no rim: the reference globe is particles only)
       const body = new THREE.Mesh(
         new THREE.SphereGeometry(R * 0.995, 64, 48),
         new THREE.MeshBasicMaterial({ color: 0x07061c })
       );
       spin.add(body);
-      const halo = new THREE.Mesh(
-        new THREE.SphereGeometry(R * 1.06, 64, 48),
-        new THREE.ShaderMaterial({
-          transparent: true,
-          depthWrite: false,
-          side: THREE.BackSide,
-          blending: THREE.AdditiveBlending,
-          vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
-          fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.0); gl_FragColor = vec4(vec3(0.27,0.33,1.0)*f*0.9, f); }`,
-        })
-      );
-      tilt.add(halo);
 
       let points: THREE.Points | null = null;
       let mat: THREE.ShaderMaterial | null = null;
@@ -115,14 +104,16 @@ export function DotGlobe({ targets, active }: { targets: Target[]; active: numbe
           g.fill(new Path2D(pathFor(f.geometry, proj)));
         });
         const img = g.getImageData(0, 0, W, H).data;
-        const N = 42000;
+        const N = 70000;
         const pos: number[] = [];
         const hit: number[] = [];
         const seed: number[] = [];
-        const golden = Math.PI * (3 - Math.sqrt(5));
+        const size: number[] = [];
+        let rs = 1337; // seeded: the same dust on every load
+        const rnd = () => ((rs = (rs * 16807) % 2147483647) - 1) / 2147483646;
         for (let i = 0; i < N; i++) {
-          const y = 1 - (i / (N - 1)) * 2;
-          const th = golden * i;
+          const y = 1 - rnd() * 2;
+          const th = rnd() * Math.PI * 2;
           const lat = Math.asin(y);
           let lon = Math.atan2(Math.sin(th), Math.cos(th));
           const px = Math.floor(((lon * 180) / Math.PI + 180) / 360 * (W - 1));
@@ -136,12 +127,15 @@ export function DotGlobe({ targets, active }: { targets: Target[]; active: numbe
           const p = lonLat(lon, la, R);
           pos.push(p.x, p.y, p.z);
           hit.push(k);
-          seed.push(Math.random());
+          seed.push(rnd());
+          const z = rnd();
+          size.push(0.55 + z * z * z * 1.6);
         }
         const geo = new THREE.BufferGeometry();
         geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
         geo.setAttribute("aHit", new THREE.Float32BufferAttribute(hit, 1));
         geo.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 1));
+        geo.setAttribute("aSize", new THREE.Float32BufferAttribute(size, 1));
         mat = new THREE.ShaderMaterial({
           vertexShader: vert,
           fragmentShader: frag,
@@ -179,7 +173,7 @@ export function DotGlobe({ targets, active }: { targets: Target[]; active: numbe
           cur.x += (tx - cur.x) * ease;
           spin.rotation.y = cur.y + (reduced ? 0 : Math.sin(t * 0.15) * 0.03);
           tilt.rotation.x = cur.x;
-          mix = Math.min(1, mix + dt * 0.9 + (reduced ? 1 : 0));
+          mix = Math.min(1, mix + dt / 0.45 + (reduced ? 1 : 0));
           if (mat) {
             mat.uniforms.uTime.value = t;
             mat.uniforms.uMix.value = mix * mix * (3 - 2 * mix);

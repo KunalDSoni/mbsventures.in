@@ -103,7 +103,7 @@ export function Story() {
   );
 
   return (
-    <section ref={root} className="cs-story" data-theme="dark" aria-label="How the group was built">
+    <section ref={root} className="cs-story" data-theme="light" aria-label="How the group was built">
       <div className="cs-story__bg" aria-hidden="true">
         <div className="cs-scene">
           <StoryFilm progress={stageP} />

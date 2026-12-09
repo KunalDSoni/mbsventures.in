@@ -10,6 +10,7 @@ import { TLink } from "@/components/ui/TLink";
 import { CsButton } from "@/components/cs/CsButton";
 import { YearBarsArt, SectorRingsArt } from "@/components/cs/Art";
 import { useExperience } from "@/components/providers/Experience";
+import { gsap } from "@/lib/gsap";
 
 type MenuId = "portfolio" | "group" | null;
 
@@ -66,6 +67,21 @@ export function Header() {
   const { lenis } = useExperience();
 
   const close = useCallback(() => setOpen(null), []);
+
+  // Reference "menu-enter": the bar drops in (y −40 → 0, opacity 0 → 1, power2.out, 2s).
+  useEffect(() => {
+    const nav = headerRef.current?.querySelector<HTMLElement>(".cs-nav");
+    if (!nav) return;
+    const enter = () =>
+      gsap.fromTo(
+        nav,
+        { y: -40, opacity: 0 },
+        { y: 0, opacity: 1, ease: "power2.out", duration: 2, onComplete: () => gsap.set(nav, { clearProps: "transform,opacity" }) }
+      );
+    if (document.documentElement.dataset.menu === "1") return;
+    window.addEventListener("mbs:menu-enter", enter, { once: true });
+    return () => window.removeEventListener("mbs:menu-enter", enter);
+  }, []);
 
   // Close menus on route change (state derived from the previous path, no effect needed)
   const [lastPath, setLastPath] = useState(pathname);

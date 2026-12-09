@@ -5,10 +5,11 @@ import * as THREE from "three";
 import { useGL } from "./useGL";
 
 /**
- * Real-time take on the "This is where … comes in" film: a turbine of long
- * translucent glass blades swirling around the statement, softly out of focus.
- * `progress.current` (0 → 1 while the section crosses the viewport) adds an
- * extra quarter turn and opens the fan, so the motion tracks scroll both ways.
+ * Real-time take on the reference "This is where … comes in" films (intro 3.35s → loop):
+ * translucent glass bars sweep in from beyond the frame and settle into a tilted vortex
+ * ring around the statement, which then turns slowly. Softened with a CSS blur (the
+ * film's depth of field). The intro starts the first time `progress.current` > 0
+ * (reference: the intro video plays on ScrollTrigger enter, top of section at viewport bottom).
  */
 const vert = /* glsl */ `
   varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying float vDepth;
@@ -39,37 +40,43 @@ const frag = /* glsl */ `
 export function GlassBlades({
   progress,
   tone = "frost",
+  still = false,
 }: {
   progress: MutableRefObject<number>;
   tone?: "frost" | "berry";
+  /** Hold the settled ring without turning (the reference "get in touch" art is a still). */
+  still?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
 
   useGL(
     host,
-    ({ scene, camera, renderer }) => {
+    ({ scene, camera, renderer, reduced }) => {
       renderer.toneMapping = THREE.NoToneMapping;
       camera.position.set(0, 0, 12);
       camera.lookAt(0, 0, 0);
-      const turbine = new THREE.Group();
-      scene.add(turbine);
-      const N = 16;
-      const geo = new THREE.BoxGeometry(1.05, 4.6, 0.42, 1, 8, 1);
-      geo.translate(0, 2.3, 0); // pivot at the inner end
+      const ring = new THREE.Group();
+      ring.rotation.x = -0.72;
+      ring.position.y = 0.44;
+      scene.add(ring);
+      const N = 26;
+      const R = 3.5;
+      const geo = new THREE.BoxGeometry(0.46, 2.7, 0.46, 1, 6, 1);
       const palette =
         tone === "frost"
           ? [
-              ["#2e21de", "#9bbcfd"],
-              ["#4655ff", "#c7dcfe"],
-              ["#6f8dff", "#e5efff"],
+              ["#1240ff", "#b9d0ff"],
+              ["#3f6dff", "#e5efff"],
+              ["#7a9cff", "#eaf2ff"],
             ]
           : [
               ["#9bbcfd", "#2e21de"],
               ["#c7dcfe", "#4655ff"],
             ];
-      const blades: { pivot: THREE.Group; mesh: THREE.Mesh; base: number; tilt: number; lift: number }[] = [];
+      const bars: { pivot: THREE.Group; mesh: THREE.Mesh; mat: THREE.ShaderMaterial; a: number; d: number; tw: number; alpha: number }[] = [];
       for (let i = 0; i < N; i++) {
-        const [a, b] = palette[i % palette.length];
+        const [a, b] = palette[(i * 5) % palette.length];
+        const alpha = 0.55 + ((i * 37) % 10) / 20;
         const mat = new THREE.ShaderMaterial({
           vertexShader: vert,
           fragmentShader: frag,
@@ -79,27 +86,40 @@ export function GlassBlades({
           uniforms: {
             uA: { value: new THREE.Color(a) },
             uB: { value: new THREE.Color(b) },
-            uAlpha: { value: 0.75 + (i % 3) * 0.12 },
-            uTint: { value: i % 4 === 0 ? 0.35 : 0 },
+            uAlpha: { value: 0 },
+            uTint: { value: i % 5 === 0 ? 0.4 : 0 },
           },
         });
         const pivot = new THREE.Group();
         const mesh = new THREE.Mesh(geo, mat);
         pivot.add(mesh);
-        turbine.add(pivot);
-        blades.push({ pivot, mesh, base: (i / N) * Math.PI * 2, tilt: 0.5 + ((i * 37) % 10) / 9, lift: ((i * 53) % 7) / 7 });
+        ring.add(pivot);
+        bars.push({
+          pivot,
+          mesh,
+          mat,
+          a: (i / N) * Math.PI * 2,
+          d: (((i * 11) % N) / N) * 1.25, // scattered arrival
+          tw: ((i * 29) % 7) / 7,
+          alpha,
+        });
       }
 
+      let t0 = -1;
+      const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
       const place = (t: number) => {
-        const p = progress.current;
-        const open = 0.6 + p * 0.5;
-        turbine.rotation.z = -t * 0.12 - p * Math.PI * 0.5;
-        turbine.rotation.x = -0.35 + p * 0.25;
-        blades.forEach((b, i) => {
-          b.pivot.rotation.set(0, 0, b.base);
-          b.pivot.position.set(0, 0, (b.lift - 0.5) * 1.6);
-          b.mesh.position.set(0, 1.2 + open * 1.1 + Math.sin(t * 0.4 + i) * 0.08, 0);
-          b.mesh.rotation.set(0.25 + ((i * 29) % 5) * 0.12, b.tilt + Math.sin(t * 0.3 + i * 0.7) * 0.08, 0);
+        if (t0 < 0 && (reduced || still || progress.current > 0)) t0 = t;
+        const T = t0 < 0 ? 0 : reduced || still ? 99 : t - t0;
+        ring.rotation.z = still ? -0.35 : -t * 0.09;
+        bars.forEach((b, i) => {
+          const k = t0 < 0 ? 0 : easeOut(Math.min(1, Math.max(0, (T - b.d) / 1.9)));
+          const r = R + (1 - k) * 7;
+          const a = b.a + (1 - k) * 1.1;
+          b.pivot.position.set(Math.cos(a) * r, Math.sin(a) * r, (b.tw - 0.5) * 0.9);
+          // long axis skewed off the tangent: the turbine look of the film
+          b.pivot.rotation.set(0, 0, a + Math.PI / 2 - 0.62);
+          b.mesh.rotation.set(0.35 + b.tw * 0.5, 0.2 + Math.sin(t * 0.35 + i) * 0.06, 0);
+          b.mat.uniforms.uAlpha.value = b.alpha * Math.min(1, k * 1.4);
         });
       };
 
@@ -108,7 +128,7 @@ export function GlassBlades({
           place(t);
         },
         resize(w, h) {
-          // keep the ring filling the band on tall/narrow screens
+          // keep the ring around the statement on tall/narrow screens
           camera.position.z = w / h < 1 ? 17 : 12;
         },
       };

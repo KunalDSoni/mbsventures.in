@@ -2,9 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { Building2, Globe2 } from "lucide-react";
-import { useRef, Fragment } from "react";
+import { useRef } from "react";
 import { companies, companiesInSector, facts } from "@/lib/data";
-import { useScrollFrame, clamp01 } from "./useScrollFrame";
+import { useScrollFrame } from "./useScrollFrame";
 import { useSectionAnim } from "./useSectionAnim";
 import { gsap, bp } from "@/lib/gsap";
 
@@ -54,31 +54,15 @@ export function Platform() {
   const root = useRef<HTMLElement>(null);
   const cardEls = useRef<(HTMLDivElement | null)[]>([]);
   const intro = useRef<HTMLDivElement>(null);
-  const letters = useRef<HTMLSpanElement[]>([]);
   const bladeP = useRef(0);
 
-  useScrollFrame(root, (reduced) => {
-    // Statement: each letter sharpens out of a defocus blur on its own schedule
-    // as the intro crosses the viewport (reference: depth-of-field pull in the film).
+  // Blades start their intro once the section's top reaches the viewport bottom
+  // (reference: intro video plays on ScrollTrigger onEnter, "top bottom").
+  useScrollFrame(root, () => {
     const it = intro.current;
-    if (it) {
-      const vh0 = window.innerHeight;
-      const r0 = it.getBoundingClientRect();
-      const q = clamp01((vh0 - r0.top) / (vh0 + r0.height * 0.5)); // 0 entering → 1 past centre
-      bladeP.current = reduced
-        ? 0.5
-        : clamp01((vh0 - r0.top) / (vh0 + r0.height));
-      letters.current.forEach((l, i) => {
-        if (!l) return;
-        const d = ((i * 7919) % 97) / 97; // stable pseudo-random stagger
-        const k = reduced ? 1 : clamp01((q - 0.12 - d * 0.28) / 0.25);
-        const e = k * k * (3 - 2 * k);
-        l.style.filter =
-          e >= 0.999 ? "" : `blur(${((1 - e) * 16).toFixed(2)}px)`;
-        l.style.opacity = (0.15 + e * 0.85).toFixed(3);
-        l.style.transform = `scale(${(1.25 - e * 0.25).toFixed(3)})`;
-      });
-    }
+    if (!it) return;
+    const r0 = it.getBoundingClientRect();
+    bladeP.current = r0.top < window.innerHeight ? 1 : 0;
   });
 
   // Reference card stack: every card (the last one too) tweens to yPercent −30,
@@ -108,39 +92,12 @@ export function Platform() {
     >
       <div ref={intro} className="cs-platform__intro">
         <GlassBlades progress={bladeP} />
-        <p
-          className="cs-platform__statement"
-          aria-label="This is where MBS Ventures comes in."
-        >
-          {["This is where", "MBS Ventures comes in."].map((line, li) => (
-            <span key={li} className="cs-split__line" aria-hidden="true">
-              {line.split(" ").map((word, wi, words) => {
-                const start =
-                  words.slice(0, wi).join(" ").length + (wi ? 1 : 0);
-                return (
-                  <Fragment key={wi}>
-                    <span className="cs-split__word">
-                      {Array.from(word).map((ch, k) => {
-                        const idx = li * 100 + start + k;
-                        return (
-                          <span
-                            key={k}
-                            ref={(el) =>
-                              void (el && (letters.current[idx] = el))
-                            }
-                            className="cs-split__ch"
-                          >
-                            {ch}
-                          </span>
-                        );
-                      })}
-                    </span>
-                    {wi < words.length - 1 ? " " : null}
-                  </Fragment>
-                );
-              })}
-            </span>
-          ))}
+        <p className="cs-platform__statement">
+          This is where
+          <br />
+          MBS Ventures
+          <br />
+          comes in.
         </p>
       </div>
 

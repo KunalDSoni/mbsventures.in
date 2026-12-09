@@ -22,6 +22,61 @@ const INTRO = 3.8;
  *  - Scroll button fades out (opacity 1→0, y −10) over the first 250px.
  *  - ≤1290px: no scrub; title, button, description rise together (1s, stagger .1).
  */
+/**
+ * The dashboard rig. Reference: a 3.78s launch film, then a 76-frame sequence scrubbed by
+ * the header's scroll progress (frame = floor(map(0→1, 1→75, p))). Measured from those
+ * frames: three flat slabs arrive edge-on (seen rotated ~45°, stacked), merge into one,
+ * swing round to face the camera as a bright base plate, and the panels lift off it.
+ * On scroll the stack flattens and the camera pulls back — flat by ~55% of the header,
+ * then holding — ending at ~55% of the viewport width.
+ */
+type Rig = { rx: number; rz: number; sc: number; ty: number; spread: number; gap: number; slabs: number; plate: number };
+const S0 = { rx: 48, rz: -3, ty: 0.17, spread: 1 };
+const FLAT_AT = 0.55;
+
+function makeRig(board: HTMLElement) {
+  const slabs = Array.from(board.querySelectorAll<HTMLElement>(".cs-slab"));
+  const plate = board.querySelector<HTMLElement>(".cs-board__plate")!;
+  const panes = Array.from(board.querySelectorAll<HTMLElement>(".cs-pane")).map((el) => ({
+    el,
+    x: Number(el.dataset.x),
+    y: Number(el.dataset.y),
+    z: Number(el.dataset.z),
+    o: 0,
+    lift: 0,
+  }));
+  const r: Rig = { rx: S0.rx, rz: S0.rz, sc: 1, ty: S0.ty, spread: 1, gap: 0, slabs: 0, plate: 1 };
+  const apply = () => {
+    const H = board.offsetHeight;
+    const u = H / 585; // pane offsets are authored for the 1040×585 desktop board
+    board.style.transform = `translate3d(0, ${(r.ty * H).toFixed(2)}px, 0) rotateX(${r.rx.toFixed(3)}deg) rotateZ(${r.rz.toFixed(3)}deg) scale(${r.sc.toFixed(4)})`;
+    plate.style.opacity = r.plate.toFixed(3);
+    slabs.forEach((sl, i) => {
+      sl.style.opacity = r.slabs.toFixed(3);
+      sl.style.transform = `translateZ(${(i * 150 * u * r.gap).toFixed(2)}px)`;
+    });
+    panes.forEach((p) => {
+      const k = r.spread * p.lift;
+      p.el.style.opacity = p.o.toFixed(3);
+      p.el.style.transform = `translate3d(${(p.x * u * k).toFixed(2)}px, ${(p.y * u * k).toFixed(2)}px, ${(p.z * u * k + 2).toFixed(2)}px)`;
+    });
+  };
+  return { r, panes, apply };
+}
+
+/** Scroll progress → rig (the image-sequence trajectory). */
+function scrollPose(rig: ReturnType<typeof makeRig>, p: number, scFlat: number, sc0: number) {
+  const x = Math.min(1, Math.max(0, p / FLAT_AT));
+  const q = x * x * (3 - 2 * x);
+  const { r } = rig;
+  r.rx = S0.rx * (1 - q);
+  r.rz = S0.rz * (1 - q);
+  r.ty = S0.ty * (1 - q);
+  r.sc = sc0 + (scFlat - sc0) * q;
+  r.spread = 1 - q;
+  rig.apply();
+}
+
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const board = useRef<HTMLDivElement>(null);
@@ -39,43 +94,79 @@ export function Hero() {
     ({ vw, reduced }) => {
       const r = root.current!;
       const b = board.current!;
+      const persp = r.querySelector<HTMLElement>(".cs-hero__persp")!;
       const title = r.querySelector(".cs-hero__title");
       const btn = r.querySelector(".cs-hero__down");
       const desc = r.querySelector(".cs-hero__desc");
       const btnWrap = r.querySelector(".cs-hero__down-wrap");
       r.classList.add("ready");
+      const rig = makeRig(b);
+      const compact = vw <= bp.medium;
+      // desktop: 1040px board ends at 800px (≈55% of 1440); compact boards are sized flat in CSS
+      const scFlat = compact ? 1 : 0.77;
+      const sc0 = compact ? 1.05 : 0.8;
+      const settle = () => {
+        rig.panes.forEach((p) => ((p.o = 1), (p.lift = 1)));
+        Object.assign(rig.r, { slabs: 0, plate: 1, gap: 0 });
+      };
 
       if (reduced) {
-        b.style.setProperty("--p", "1");
-        b.classList.add("is-in");
+        settle();
+        scrollPose(rig, 1, scFlat, sc0);
         gsap.set([title, btn, desc], { opacity: 1, y: 0 });
         return;
       }
 
-      if (vw <= bp.medium) {
-        // Compact: the dashboard plays through on its own (reference "full video").
-        b.classList.add("is-in");
-        gsap.fromTo(b, { "--p": 0 }, { "--p": 1, duration: INTRO, ease: "power1.inOut" });
+      const replay = heroPlayed;
+      /** Launch film, rebuilt as a timeline on the rig (≈3.8s). */
+      const launch = () => {
+        const R = rig.r;
+        Object.assign(R, { rx: 78, rz: 45, sc: sc0 * 0.34, ty: 0.62, spread: 0, gap: 1, slabs: 0, plate: 0 });
+        rig.panes.forEach((p) => ((p.o = 0), (p.lift = 0)));
+        rig.apply();
+        const tl = gsap.timeline({ onUpdate: rig.apply });
+        tl.to(R, { slabs: 1, duration: 0.5, ease: "power1.out" }, 0.15)
+          .to(R, { ty: 0.05, sc: sc0 * 0.5, duration: 1.35, ease: "power2.out" }, 0.15)
+          .to(R, { gap: 0, duration: 1.0, ease: "power2.inOut" }, 0.55)
+          .to(R, { rz: S0.rz, rx: S0.rx, sc: sc0, ty: S0.ty, duration: 1.25, ease: "power3.inOut" }, 1.35)
+          .to(R, { plate: 1, duration: 0.45, ease: "none" }, 1.75)
+          .to(R, { slabs: 0, duration: 0.35, ease: "none" }, 2.0)
+          .to(R, { spread: 1, duration: 0.01 }, 1.9);
+        rig.panes.forEach((p, i) =>
+          tl.to(p, { o: 1, duration: 0.45, ease: "power1.out" }, 2.05 + i * 0.14).to(
+            p,
+            { lift: 1, duration: 1.25, ease: "power3.out" },
+            2.05 + i * 0.14
+          )
+        );
+        return tl;
+      };
+
+      if (compact) {
+        // Compact: the launch plays, then the board settles flat (reference "full video").
+        const tl = launch();
+        const end = { p: 0 };
+        tl.to(end, { p: 1, duration: 1.4, ease: "power2.inOut", onUpdate: () => scrollPose(rig, end.p, scFlat, sc0) });
         gsap.fromTo(
           [title, btn, desc],
           { y: 80, opacity: 0 },
           { y: 0, opacity: 1, ease: "power2.out", stagger: 0.1, duration: 1, delay: heroPlayed ? 0 : 2 }
         );
         heroPlayed = true;
-        return;
+        return () => tl.kill();
       }
 
-      const replay = heroPlayed;
       const lenisNow = lenisRef.current;
-      b.style.setProperty("--p", "0");
+      let tl: gsap.core.Timeline | null = null;
       if (replay) {
         // Returning to the page: the scroll sequence eases in instead of the launch.
-        b.classList.add("is-in", "no-intro");
-        gsap.fromTo(b, { y: 40, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, ease: "power2.inOut", duration: 1.5, delay: 0.5 });
+        settle();
+        scrollPose(rig, 0, scFlat, sc0);
+        gsap.fromTo(persp, { y: 40, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, ease: "power2.inOut", duration: 1.5, delay: 0.5 });
       } else {
         holding.current = true;
         lenisNow?.stop();
-        b.classList.add("is-in");
+        tl = launch();
       }
       gsap.fromTo(
         [title, btn],
@@ -86,6 +177,7 @@ export function Hero() {
       const startScroll = () => {
         heroPlayed = true;
         holding.current = false;
+        settle();
         lenisRef.current?.start();
         gsap.to(r, {
           yPercent: -6,
@@ -114,7 +206,8 @@ export function Hero() {
               start: "top top",
               end: "bottom bottom",
               scrub: true,
-              onUpdate: ({ progress }) => b.style.setProperty("--p", progress.toFixed(4)),
+              onUpdate: ({ progress }) => scrollPose(rig, progress, scFlat, sc0),
+              onRefresh: ({ progress }) => scrollPose(rig, progress, scFlat, sc0),
             },
           }
         );
@@ -122,6 +215,7 @@ export function Hero() {
       const call = gsap.delayedCall(replay ? 0 : INTRO, startScroll);
       return () => {
         call.kill();
+        tl?.kill();
         holding.current = false;
         lenisRef.current?.start();
       };
@@ -206,8 +300,11 @@ function Dashboard() {
   });
   return (
     <>
+      <span className="cs-slab" />
+      <span className="cs-slab" />
+      <span className="cs-slab" />
       <div className="cs-board__plate" />
-      <div className="cs-pane cs-pane--a">
+      <div className="cs-pane cs-pane--a" data-x="-24" data-y="-16" data-z="100">
         <div className="cs-pane__head">
           <span>Group companies</span>
           <span className="cs-pane__tabs">
@@ -237,7 +334,7 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="cs-pane cs-pane--b">
+      <div className="cs-pane cs-pane--b" data-x="-36" data-y="10" data-z="60">
         <div className="cs-pane__head">
           <span>Company index</span>
           <span className="cs-pane__tabs">
@@ -262,7 +359,7 @@ function Dashboard() {
         </table>
       </div>
 
-      <div className="cs-pane cs-pane--c">
+      <div className="cs-pane cs-pane--c" data-x="32" data-y="-20" data-z="140">
         <div className="cs-pane__head">
           <span>Sectors</span>
         </div>
@@ -277,7 +374,7 @@ function Dashboard() {
         </ul>
       </div>
 
-      <div className="cs-pane cs-pane--d">
+      <div className="cs-pane cs-pane--d" data-x="46" data-y="4" data-z="85">
         <div className="cs-pane__head">
           <span>By sector</span>
         </div>
