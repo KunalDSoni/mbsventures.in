@@ -247,7 +247,7 @@ export function Hero() {
         </div>
         <div className="cs-hero__copy">
           <h1 id="hero-title" className="cs-hero__title">
-            Thirteen Operating Companies, One Group Built Since {facts.firstYear}
+            Thirteen Companies, One Group Built Since {facts.firstYear}
           </h1>
           <p className="cs-hero__desc">
             MBS Ventures brings together operating businesses in workforce services, finance, infrastructure, food and

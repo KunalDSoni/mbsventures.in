@@ -3,9 +3,13 @@ import type { NextConfig } from "next";
 // Static export for GitHub Pages (no server). Cache Components are not supported with export.
 const nextConfig: NextConfig = {
   output: "export",
+  // Lets a second local dev server run beside the first without sharing build output.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // Project pages are served from /<repo>; set in the deploy workflow.
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || "",
   images: { unoptimized: true },
+  // Hide the floating Next.js dev-tools badge.
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {
