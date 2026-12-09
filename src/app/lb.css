@@ -1506,3 +1506,28 @@ html[data-header="hidden"] .lb-bar {
 .lb-band--black {
   --bg: var(--sq-green);
 }
+
+/* Card stack: site type and colour instead of cobalt */
+.st-section__title {
+  color: var(--lb-black);
+}
+.st-card__icon {
+  background: transparent;
+  color: var(--lb-black);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+.st-card__title {
+  color: var(--lb-black);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.st-card__features li {
+  border-left-color: rgba(0, 0, 0, 0.18);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: rgba(0, 0, 0, 0.62);
+}
