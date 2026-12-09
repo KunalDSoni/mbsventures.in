@@ -17,7 +17,6 @@ export function SqFooter() {
               <li><TLink href="/group">Our story</TLink></li>
               <li><TLink href="/founders">Founders</TLink></li>
               <li><TLink href="/insights">Chronicle</TLink></li>
-              <li><TLink href="/group#footprint">Footprint</TLink></li>
               <li><TLink href="/contact">Contact</TLink></li>
             </ul>
           </div>

@@ -42,7 +42,7 @@ const stories: Story[] = [
     label: "Footprint",
     title: "From Ahmedabad to the USA and Australia",
     byline: "Diligenceos Global · KPO services",
-    href: "/group#footprint",
+    href: "/group",
     tone: "blue",
     art: "globe",
   },

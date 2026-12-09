@@ -4,6 +4,9 @@ import { site } from "@/lib/site";
 import { locations } from "@/lib/data";
 import { Words } from "@/components/sq/ui";
 import { GeoIntro } from "@/components/lb/GeoIntro";
+import { founders } from "@/lib/founders";
+
+const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -17,7 +20,18 @@ export default function ContactPage() {
   return (
     <>
       <GeoIntro
-        shapes="contact"
+        art={
+          <ul className="ct-founders" aria-label="Founders">
+            {founders.map((f) => (
+              <li key={f.slug}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
+                <img src={`${base}${f.photo}`} alt={f.name} loading="eager" />
+                <p className="ct-founders__name">{f.name}</p>
+                <p className="sq-mono ct-founders__role">{f.slug === "hemendrasinh-solanki" ? "Founder, Modern Group" : "Strategy & alliances"}</p>
+              </li>
+            ))}
+          </ul>
+        }
         title={
           <>
             <Words text="Get in" />

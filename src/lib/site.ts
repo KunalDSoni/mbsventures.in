@@ -23,7 +23,6 @@ export const nav = {
   ],
   group: [
     { label: "About the group", href: "/group", note: "Structure and approach" },
-    { label: "Footprint", href: "/group#footprint", note: "India, USA, Australia" },
     { label: "Chronicle", href: "/insights", note: "Two decades, year by year" },
   ],
 };

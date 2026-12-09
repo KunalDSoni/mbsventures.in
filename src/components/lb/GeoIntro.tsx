@@ -7,12 +7,15 @@ export function GeoIntro({
   intro,
   body,
   shapes,
+  art,
   id = "page-title",
 }: {
   title: ReactNode;
   intro?: ReactNode;
   body?: ReactNode;
-  shapes: Composition;
+  shapes?: Composition;
+  /** Replaces the shape composition with custom content. */
+  art?: ReactNode;
   id?: string;
 }) {
   return (
@@ -33,8 +36,8 @@ export function GeoIntro({
             </div>
           )}
         </div>
-        <div className="lb-intro__art" data-sq-reveal="fade">
-          <Shapes kind={shapes} />
+        <div className={`lb-intro__art${art ? " lb-intro__art--custom" : ""}`} data-sq-reveal="fade">
+          {art ?? (shapes && <Shapes kind={shapes} />)}
         </div>
       </div>
     </section>

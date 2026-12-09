@@ -6,8 +6,6 @@ import { StatRows } from "@/components/lb/StatRows";
 import { SideNav } from "@/components/lb/SideNav";
 import { SectorAccordion } from "@/components/lb/SectorAccordion";
 import { Band } from "@/components/lb/Band";
-import { Shapes } from "@/components/lb/Shapes";
-import { GlobeFootprint } from "@/components/lb/GlobeFootprint";
 
 export const metadata: Metadata = {
   title: "Our Story",
@@ -17,7 +15,6 @@ export const metadata: Metadata = {
 
 const sections = [
   { id: "who", label: "Who we are" },
-  { id: "footprint", label: "Footprint" },
   { id: "sectors", label: "Our sectors" },
 ];
 
@@ -56,8 +53,7 @@ export default function GroupPage() {
               <h2 id="who-title" className="lb-h2 lb-head" data-sq-reveal>
                 Who we are
               </h2>
-              <div className="lb-intro__grid" style={{ minHeight: 0, gap: 40 }}>
-                <div className="sq-split__body" data-sq-reveal>
+              <div className="sq-split__body" data-sq-reveal>
                   <p>
                     A group of operating companies in business and workforce services, financial services, infrastructure,
                     food and hospitality, and education.
@@ -68,16 +64,6 @@ export default function GroupPage() {
                     serves clients in the USA and Australia.
                   </p>
                 </div>
-                <div style={{ aspectRatio: "1 / 1" }} data-sq-reveal="fade">
-                  <Shapes kind="dots" />
-                </div>
-              </div>
-            </section>
-            <section id="footprint" aria-labelledby="footprint-title" style={{ scrollMarginTop: 100 }}>
-              <h2 id="footprint-title" className="lb-h2 lb-head" data-sq-reveal>
-                Footprint
-              </h2>
-              <GlobeFootprint />
             </section>
             <section id="sectors" aria-labelledby="sectors-title" style={{ scrollMarginTop: 100 }}>
               <h2 id="sectors-title" className="lb-h2 lb-head" data-sq-reveal>

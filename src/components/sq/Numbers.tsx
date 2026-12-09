@@ -5,11 +5,11 @@ import { companies, sectors, stats, companiesInSector } from "@/lib/data";
 import { cssVars } from "./ui";
 
 const palette: Record<string, string> = {
-  business: "#8fb2e0",
-  finance: "#ffffff",
-  infrastructure: "#4f7fbf",
-  food: "#2fa36b",
-  education: "#e9e0cd",
+  business: "#0504aa",
+  finance: "#000000",
+  infrastructure: "#e03c39",
+  food: "#007354",
+  education: "#cbc1b4",
 };
 
 function useInView<T extends HTMLElement>() {
@@ -64,7 +64,7 @@ export function Numbers({ title = "A group built over two decades, one company a
       <div className="sq-wrap" style={{ position: "relative" }}>
         <div className="sq-sechead" data-sq-reveal="fade">
           <p className="sq-mono sq-sechead__label">By the numbers</p>
-          <p className="sq-mono" style={{ color: "rgba(255,255,255,.55)" }}>
+          <p className="sq-mono" style={{ color: "rgba(0,0,0,.55)" }}>
             Source: group incorporation register
           </p>
         </div>
@@ -89,7 +89,7 @@ export function Numbers({ title = "A group built over two decades, one company a
           ))}
         </div>
         <div className="sq-bars" data-sq-reveal="fade">
-          <p className="sq-mono" style={{ color: "rgba(255,255,255,.55)", marginBottom: 18 }}>
+          <p className="sq-mono" style={{ color: "rgba(0,0,0,.55)", marginBottom: 18 }}>
             Companies by sector · {companies.length} total
           </p>
           <div className="sq-bars__track" role="img" aria-label={sectors.map((s) => `${s.name}: ${companiesInSector(s.id).length}`).join(", ")}>
