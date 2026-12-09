@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 100" role="img" aria-label="Rapid Loans">
+  <g>
+    <ellipse cx="50" cy="50" rx="44" ry="32" fill="none" stroke="#E63946" stroke-width="6" stroke-linecap="round" stroke-dasharray="175 55" stroke-dashoffset="-28" transform="rotate(-12 50 50)"/>
+    <path d="M 4 75 Q 50 100, 96 73" fill="none" stroke="#5BB5DC" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+    <text x="50" y="70" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-weight="900" font-size="50" fill="#5BB5DC" letter-spacing="-2">RL</text>
+  </g>
+  <text x="112" y="66" font-family="Inter, Helvetica, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="-0.9"><tspan fill="#3d7a94">Rapid</tspan><tspan fill="#d13440">Loans</tspan></text>
+</svg>

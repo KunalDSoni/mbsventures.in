@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268 50" role="img" aria-label="DiligenceOS">
+  <g transform="translate(2 2)">
+    <circle cx="23" cy="23" r="21" fill="none" stroke="#111111" stroke-width="1.5"/>
+    <path d="M16 12 L16 34 L24 34 C32 34 36 28 36 23 C36 18 32 12 24 12 Z" fill="#111111"/>
+    <circle cx="37" cy="10" r="2.5" fill="#8a6a12"/>
+  </g>
+  <text x="60" y="34" font-family="Inter, Helvetica, Arial, sans-serif" font-weight="700" font-size="22" letter-spacing="1.6"><tspan fill="#111111">DILIGENCE</tspan><tspan fill="#8a6a12">OS</tspan></text>
+</svg>
