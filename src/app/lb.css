@@ -1507,27 +1507,80 @@ html[data-header="hidden"] .lb-bar {
   --bg: var(--sq-green);
 }
 
-/* Card stack: site type and colour instead of cobalt */
+/* Card stack: ruled paper panels in the site's type */
 .st-section__title {
   color: var(--lb-black);
+  max-width: 18ch;
 }
-.st-card__icon {
-  background: transparent;
-  color: var(--lb-black);
-  border: 1px solid rgba(0, 0, 0, 0.25);
+.st-card {
+  border-radius: 0;
+  background: var(--lb-paper);
+  border-top: 1px solid var(--lb-black);
+  box-shadow: none;
+}
+.st-card--stone,
+.st-card--white {
+  background: var(--lb-paper);
+}
+.st-card__body {
+  padding: clamp(18px, 2vw, 28px) 0 clamp(24px, 3vw, 44px);
+}
+.st-card__eyebrow {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.6);
+}
+.st-card__eyebrow span {
+  color: var(--sq-green);
+}
+.st-card__copy {
+  max-width: min(620px, 50%);
 }
 .st-card__title {
+  font-family: var(--font-lb);
   color: var(--lb-black);
   font-weight: 400;
+  font-size: clamp(38px, 4.4vw, 68px);
+  line-height: 1.02;
   letter-spacing: -0.035em;
 }
+.st-card__features {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-top: clamp(24px, 2.8vw, 40px);
+  border-top: 1px solid rgba(0, 0, 0, 0.14);
+}
 .st-card__features li {
-  border-left-color: rgba(0, 0, 0, 0.18);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  padding: 12px 0;
+  border-left: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+  font-family: var(--font-lb);
+  font-size: clamp(15px, 1.15vw, 18px);
   font-weight: 400;
-  line-height: 1.45;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: rgba(0, 0, 0, 0.62);
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: rgba(0, 0, 0, 0.78);
+}
+.st-card__media,
+.st-card--stone .st-card__media {
+  inset: 0 0 0 auto;
+  width: 48%;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+@media (max-width: 767.98px) {
+  .st-card__copy {
+    max-width: none;
+  }
+  .st-card__media,
+  .st-card--stone .st-card__media {
+    width: 100%;
+  }
+}
+.st-card--stone .st-card__media {
+  -webkit-mask-image: radial-gradient(ellipse 60% 62% at 55% 50%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 60% 62% at 55% 50%, #000 55%, transparent 100%);
 }

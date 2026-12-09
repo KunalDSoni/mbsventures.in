@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Building2, Globe2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { companies, companiesInSector } from "@/lib/data";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
@@ -12,8 +11,8 @@ const panIndia = companies.filter((c) => c.regions === "Pan India").length;
 
 const cards = [
   {
-    icon: <Building2 strokeWidth={1.5} />,
-    title: "Built Across Five Sectors",
+    title: "Built across five sectors",
+    eyebrow: "Sectors",
     tone: "stone",
     features: [
       `${companiesInSector("business").length} companies in business and workforce services`,
@@ -23,8 +22,8 @@ const cards = [
     kind: "corridor" as const,
   },
   {
-    icon: <Globe2 strokeWidth={1.5} />,
-    title: "Operating Across Three Countries",
+    title: "Operating across three countries",
+    eyebrow: "Reach",
     tone: "white",
     features: [
       `${panIndia} companies operating pan-India`,
@@ -62,12 +61,12 @@ export function StackCards() {
 
   return (
     <div ref={root} className="st-cards" style={{ ["--cards" as string]: cards.length }}>
-      {cards.map((c) => (
+      {cards.map((c, i) => (
         <div key={c.title} className={`st-card st-card--${c.tone}`}>
           <div className="st-card__body">
-            <span className="st-card__icon" aria-hidden="true">
-              {c.icon}
-            </span>
+            <p className="sq-mono st-card__eyebrow">
+              <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span> {c.eyebrow}
+            </p>
             <div className="st-card__copy">
               <h3 className="st-card__title">{c.title}</h3>
               <ul className="st-card__features">
