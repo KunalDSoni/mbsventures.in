@@ -18,7 +18,7 @@ export const founders: Founder[] = [
     role: "Founder, Modern Group",
     focus: ["Operations", "Backend infrastructure", "Corporate services"],
     bio: [
-      "Founder of Modern Group (est. 2004), a 500-crore conglomerate spanning staffing to managed IT services. A hands-on operations expert instrumental in driving backend infrastructure.",
+      "Founder of Modern Group (est. 2004), a 700-crore conglomerate spanning staffing to managed IT services. A hands-on operations expert instrumental in driving backend infrastructure.",
       "Under his leadership, Modern Group has become a major force in the corporate services industry. His expertise in backend operations management ensures a robust foundation for the new entity.",
     ],
     initials: "HS",
