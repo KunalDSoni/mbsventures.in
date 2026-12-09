@@ -40,13 +40,13 @@ export function Eye() {
     <svg ref={root} viewBox="0 0 400 320" className="lb-eye" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
       <rect width="400" height="320" fill="#f0ede8" />
       {Array.from({ length: 8 }, (_, i) => (
-        <rect key={i} x="0" y={i * 20} width="400" height="10" fill="#000" className="lb-s lb-s--left" style={{ ["--o" as string]: i * 0.3 }} />
+        <rect key={i} x="0" y={i * 20} width="400" height="10" fill="#007354" className="lb-s lb-s--left" style={{ ["--o" as string]: i * 0.3 }} />
       ))}
       <rect x="0" y="160" width="400" height="160" fill="#e03c39" />
       <path d="M10 200 Q200 40 390 200 Q200 360 10 200 Z" fill="#fff" className="lb-s lb-s--grow" style={{ ["--o" as string]: 2 }} />
       <g ref={pupil}>
         <circle cx="200" cy="200" r="78" fill="#0504aa" className="lb-s lb-s--grow" style={{ ["--o" as string]: 3 }} />
-        <circle cx="200" cy="200" r="38" fill="#222" className="lb-s lb-s--grow" style={{ ["--o" as string]: 4 }} />
+        <circle cx="200" cy="200" r="38" fill="#f0ede8" className="lb-s lb-s--grow" style={{ ["--o" as string]: 4 }} />
       </g>
     </svg>
   );

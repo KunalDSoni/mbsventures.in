@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 export type Composition = "portfolio" | "story" | "expertise" | "dots" | "eye" | "contact";
 
 const C = {
-  black: "#000",
+  black: "#007354",
   red: "#e03c39",
   blue: "#0504aa",
   stone: "#cbc1b4",

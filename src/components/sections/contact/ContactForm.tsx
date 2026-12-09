@@ -82,7 +82,7 @@ export function ContactForm() {
         <select
           id="topic"
           name="topic"
-          className="h-12 appearance-none border-b border-ink/25 bg-transparent text-[1.05rem] outline-none transition-colors focus:border-ultra"
+          className="h-12 w-full min-w-0 appearance-none border-b border-ink/25 bg-transparent text-[1.05rem] outline-none transition-colors focus:border-ultra"
           defaultValue={topics[0]}
         >
           {topics.map((t) => (
