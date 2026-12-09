@@ -1,26 +1,19 @@
 import type { Metadata } from "next";
-import { companies, facts, sectors } from "@/lib/data";
-import { Words, cssVars } from "@/components/sq/ui";
+import { facts, sectors } from "@/lib/data";
+import { Words } from "@/components/sq/ui";
 import { GeoIntro } from "@/components/lb/GeoIntro";
 import { StatRows } from "@/components/lb/StatRows";
 import { SideNav } from "@/components/lb/SideNav";
 import { SectorAccordion } from "@/components/lb/SectorAccordion";
 import { Band } from "@/components/lb/Band";
 import { Shapes } from "@/components/lb/Shapes";
+import { GlobeFootprint } from "@/components/lb/GlobeFootprint";
 
 export const metadata: Metadata = {
   title: "Our Story",
   description: `How MBS Ventures is structured: ${facts.count} operating companies across five sectors, built since ${facts.firstYear} and operating across India, the USA and Australia.`,
   alternates: { canonical: "/group" },
 };
-
-/** Areas of operation as written in the register, with the companies working there. */
-const regions = Array.from(new Set(companies.map((c) => c.regions))).map((r) => ({
-  name: r,
-  companies: companies.filter((c) => c.regions === r),
-  international: companies.some((c) => c.regions === r && c.international),
-}));
-regions.sort((a, b) => b.companies.length - a.companies.length || a.name.localeCompare(b.name));
 
 const sections = [
   { id: "who", label: "Who we are" },
@@ -84,17 +77,7 @@ export default function GroupPage() {
               <h2 id="footprint-title" className="lb-h2 lb-head" data-sq-reveal>
                 Footprint
               </h2>
-              <div className="lb-panel" data-sq-reveal>
-                <ul className="sq-regions">
-                  {regions.map((r, i) => (
-                    <li key={r.name} className="sq-region" data-sq-reveal style={cssVars({ "--d": i % 4 })}>
-                      <span className="sq-region__name">{r.name}</span>
-                      <span className="sq-region__cos">{r.companies.map((c) => c.short).join(" · ")}</span>
-                      <span className="sq-mono sq-region__tag">{r.international ? "International" : "India"}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <GlobeFootprint />
             </section>
             <section id="sectors" aria-labelledby="sectors-title" style={{ scrollMarginTop: 100 }}>
               <h2 id="sectors-title" className="lb-h2 lb-head" data-sq-reveal>

@@ -113,8 +113,8 @@ function Dots() {
     () => ({
       uSize: { value: 2.1 },
       uPixelRatio: { value: Math.min(gl.getPixelRatio(), 2) },
-      uColor: { value: new THREE.Color("#5a60c8") },
-      uHot: { value: new THREE.Color("#2b30d9") },
+      uColor: { value: new THREE.Color("#3b3a8f") },
+      uHot: { value: new THREE.Color("#e03c39") },
     }),
     [gl]
   );
@@ -160,7 +160,7 @@ const arcFrag = /* glsl */ `
 
 function Arc({ from, to, delay }: { from: THREE.Vector3; to: THREE.Vector3; delay: number }) {
   const mat = useRef<THREE.ShaderMaterial>(null);
-  const arcUniforms = useMemo(() => ({ uT: { value: 0 }, uColor: { value: new THREE.Color("#ff8a3d") } }), []);
+  const arcUniforms = useMemo(() => ({ uT: { value: 0 }, uColor: { value: new THREE.Color("#e03c39") } }), []);
   const geo = useMemo(() => {
     const mid = from.clone().add(to).multiplyScalar(0.5);
     const lift = 1 + from.distanceTo(to) * 0.28;
@@ -197,7 +197,7 @@ function Marker({ lat, lon, hot, active }: { lat: number; lon: number; hot: bool
     ring.current.scale.setScalar(base * (0.6 + k * 2.2));
     (ring.current.material as THREE.MeshBasicMaterial).opacity = (1 - k) * (active ? 1 : 0.7);
   });
-  const color = hot ? "#ff8a3d" : "#2b30d9";
+  const color = hot ? "#e03c39" : "#0504aa";
   return (
     <group position={p} quaternion={q}>
       <mesh>
@@ -263,13 +263,13 @@ function World({ active }: { active: MutableRefObject<number> }) {
   });
 
   const scale = size.width < 768 ? 0.86 : 1;
-  const atmoUniforms = useMemo(() => ({ uColor: { value: new THREE.Color("#c9ccf6") } }), []);
+  const atmoUniforms = useMemo(() => ({ uColor: { value: new THREE.Color("#f0ede8") } }), []);
 
   return (
     <group ref={g} scale={scale}>
       <mesh>
         <sphereGeometry args={[R * 0.985, 64, 64]} />
-        <meshBasicMaterial color="#e6e9f8" transparent opacity={0.95} />
+        <meshBasicMaterial color="#f0ede8" transparent opacity={0.95} />
       </mesh>
       <Dots />
       <mesh scale={1.18}>

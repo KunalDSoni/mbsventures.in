@@ -1,7 +1,8 @@
-import { facts, companiesInSector, sectors } from "@/lib/data";
+import { facts, companiesInSector } from "@/lib/data";
 import { Mark, Words, SectionHead } from "@/components/sq/ui";
 import { StoryGrid, EndCards, type Story } from "@/components/sq/StoryGrid";
 import { Numbers } from "@/components/sq/Numbers";
+import { FiguresStrip } from "@/components/sq/FiguresStrip";
 import { Founders } from "@/components/sq/Founders";
 import { CompanyIndex } from "@/components/sq/CompanyIndex";
 import { LatestList } from "@/components/sq/Chronicle";
@@ -80,12 +81,7 @@ export default function Home() {
           </Mark>{" "}
           <Words text="companies that keep business moving." start={4} />
         </h1>
-        <p className="sq-mono sq-intro__meta sq-fadein" style={{ ["--delay" as string]: "1s" }}>
-          <span>{facts.count} companies</span>
-          <span>{sectors.length} sectors</span>
-          <span>Since {facts.firstYear}</span>
-          <span>India · USA · Australia</span>
-        </p>
+        <FiguresStrip />
       </section>
 
       <section className="sq-wrap" aria-label="Stories from the group">
