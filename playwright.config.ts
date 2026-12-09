@@ -15,7 +15,8 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `npm run start -- -p ${PORT}`,
+    // Static export: build with `npm run build`, then serve ./out like GitHub Pages.
+    command: `node tests/serve.mjs ${PORT}`,
     port: PORT,
     reuseExistingServer: true,
     timeout: 120_000,

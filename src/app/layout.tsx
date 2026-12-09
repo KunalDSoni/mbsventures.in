@@ -89,6 +89,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body>
+        <a href="#main" className="sq-skip">
+          Skip to content
+        </a>
         <ExperienceProvider>
           <SqHeader />
           <main id="main" tabIndex={-1} className="sq-page outline-none">

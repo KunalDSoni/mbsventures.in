@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Check } from "lucide-react";
 import { companies } from "@/lib/data";
 import { PillButton } from "@/components/ui/Button";
+import { site } from "@/lib/site";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -37,6 +38,20 @@ export function ContactForm() {
     // Set NEXT_PUBLIC_CONTACT_ENDPOINT (e.g. a Formspree form URL) at build time to enable delivery.
     const endpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT;
     if (!endpoint) {
+      // No form service configured: hand the message to the visitor's email app instead.
+      if (site.contact.email) {
+        const subject = `${data.topic || "Enquiry"} — ${data.name}`;
+        const body = [
+          String(data.message ?? ""),
+          "",
+          `${data.name}${data.organisation ? `, ${data.organisation}` : ""}`,
+          String(data.email ?? ""),
+        ].join("\n");
+        window.location.href = `mailto:${site.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        setMessage("");
+        setStatus("idle");
+        return;
+      }
       setMessage("Online enquiries are temporarily unavailable. Please try again later.");
       setStatus("error");
       return;

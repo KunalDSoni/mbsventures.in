@@ -79,7 +79,6 @@ function Card({ f }: { f: Founder }) {
         </div>
         <div className="sq-card__bottom">
           <h3 className="fd-name">{f.name}</h3>
-          <p className="sq-mono fd-role">{f.role}</p>
         </div>
       </div>
       <div id={`bio-${f.slug}`} className="fd-bio" role="region" aria-label={`${f.name} biography`}>

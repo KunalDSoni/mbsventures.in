@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const ROUTES = ["/", "/portfolio", "/group", "/insights", "/contact"];
+const ROUTES = ["/", "/portfolio", "/group", "/founders", "/insights", "/contact"];
 const VIEWPORTS = [
   { name: "desktop-1920", width: 1920, height: 1080 },
   { name: "desktop-1440", width: 1440, height: 900 },
@@ -62,9 +62,7 @@ test.describe("layout at every breakpoint", () => {
         await expect(page.locator("h1")).toBeVisible();
 
         // Nothing left hidden by reveal animations under reduced motion
-        const hidden = await page.$$eval("[data-reveal]", (els) =>
-          els.filter((e) => getComputedStyle(e).visibility === "hidden").length
-        );
+        const hidden = await page.$$eval("[data-sq-reveal]", (els) => els.filter((e) => !e.classList.contains("is-in")).length);
         expect(hidden, "elements stuck hidden").toBe(0);
 
         const name = route === "/" ? "home" : route.slice(1);
@@ -110,64 +108,55 @@ test("no broken internal links", async ({ page, request }) => {
     const r = await request.get(href);
     expect(r.status(), href).toBe(200);
   }
-  // Anchors referenced in navigation exist
-  await page.goto("/portfolio");
-  for (const id of ["business", "finance", "infrastructure", "food", "education"]) {
-    await expect(page.locator(`#${id}`)).toHaveCount(1);
-  }
+  // In-page anchors used by the side navigation exist
   await page.goto("/group");
-  await expect(page.locator("#footprint")).toHaveCount(1);
+  for (const id of ["who", "sectors"]) await expect(page.locator(`#${id}`)).toHaveCount(1);
 });
 
 test("404 page", async ({ page }) => {
   const r = await page.goto("/does-not-exist");
   expect(r?.status()).toBe(404);
-  await expect(page.locator("h1")).toHaveText(/not found/i);
+  await expect(page.locator("h1")).toHaveText(/page has moved/i);
+  await expect(page.getByRole("link", { name: "Back to home" })).toBeVisible();
 });
 
 test.describe("navigation", () => {
-  test("desktop mega menu opens, closes with Escape, and navigates", async ({ page }) => {
+  test("desktop header links navigate and mark the current page", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await settle(page);
-    const btn = page.getByRole("button", { name: "Portfolio" });
-    await btn.click();
-    await expect(btn).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator("#mega-panel").getByText("Financial Services")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(btn).toHaveAttribute("aria-expanded", "false");
-
-    await page.getByRole("button", { name: "Group" }).click();
-    await page.locator("#mega-panel").getByRole("link", { name: /About the group/ }).click();
+    const header = page.locator("header");
+    await header.getByRole("link", { name: "Our story" }).click();
     await expect(page).toHaveURL(/\/group$/);
-    await expect(page.locator("h1:visible")).toContainText("Built company by company");
+    await expect(page.locator("h1:visible")).toContainText("Our Story");
+    await expect(header.getByRole("link", { name: "Our story" })).toHaveAttribute("aria-current", "page");
   });
 
-  test("mobile menu opens, traps focus target and navigates", async ({ page }) => {
+  test("menu opens, closes with Escape, and navigates", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await settle(page);
-    const menu = page.getByRole("button", { name: "Menu" });
-    await menu.click();
-    const dialog = page.getByRole("dialog", { name: "Menu" });
-    await expect(dialog).toBeVisible();
-    await expect(page.getByRole("button", { name: "Close" })).toBeFocused();
-    await dialog.getByRole("link", { name: /Insights/ }).click();
+    const burger = page.getByRole("button", { name: "Open menu" });
+    await burger.click();
+    const close = page.getByRole("button", { name: "Close menu" });
+    await expect(close).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(burger).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#sq-menu")).toHaveAttribute("inert", "");
+
+    await burger.click();
+    await page.locator("#sq-menu").getByRole("link", { name: /Chronicle/ }).click();
     await expect(page).toHaveURL(/\/insights$/);
-    await expect(page.locator("h1:visible")).toContainText("Two decades");
-    await expect(dialog).toBeHidden();
+    await expect(page.locator("h1:visible")).toContainText("The Chronicle");
+    await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
   });
 
-  test("sector tabs are keyboard operable", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-    const first = page.getByRole("tab", { name: /Business & Workforce Services/ });
-    await first.focus();
-    await page.keyboard.press("ArrowDown");
-    const second = page.getByRole("tab", { name: /Financial Services/ });
-    await expect(second).toBeFocused();
-    await expect(second).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator("#sector-panel")).toContainText("Finwave Forex Private Limited");
+  test("founder bio toggles accessibly", async ({ page }) => {
+    await page.goto("/founders");
+    await settle(page);
+    const toggle = page.getByRole("button", { name: "Read bio" }).first();
+    await toggle.click();
+    await expect(page.getByRole("button", { name: "Close bio" }).first()).toHaveAttribute("aria-expanded", "true");
   });
 
   test("skip link moves focus to main", async ({ page }) => {
@@ -175,36 +164,36 @@ test.describe("navigation", () => {
     await page.keyboard.press("Tab");
     const skip = page.getByRole("link", { name: "Skip to content" });
     await expect(skip).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main#main")).toBeFocused();
   });
 });
 
 test.describe("motion", () => {
-  test("smooth scroll and intro are active with motion allowed", async ({ page }) => {
+  test("smooth scroll and page loader are active with motion allowed", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await expect(page.locator("html")).toHaveClass(/lenis/, { timeout: 5000 });
     await expect(page.locator("html")).toHaveAttribute("data-ready", "1", { timeout: 20000 });
-    await expect(page.locator("canvas").first()).toBeVisible();
   });
 
-  test("reduced motion disables smooth scroll, intro and pinning", async ({ page }) => {
+  test("reduced motion disables smooth scroll and reveals everything at once", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await settle(page);
     await expect(page.locator("html")).not.toHaveClass(/lenis/);
-    await expect(page.locator(".intro-overlay")).toBeHidden();
-    // Narrative statements are all readable without scroll scrubbing
-    for (const t of ["single payroll management company", "the group grew to 13", "Three countries"]) {
-      await expect(page.getByText(t, { exact: false })).toBeVisible();
-    }
+    const pending = await page.$$eval("[data-sq-reveal]", (els) => els.filter((e) => !e.classList.contains("is-in")).length);
+    expect(pending).toBe(0);
   });
 
   test("statistics count to verified register values", async ({ page }) => {
     await page.goto("/");
-    await page.locator("#figures").scrollIntoViewIfNeeded();
+    const numbers = page.locator("section.sq-numbers");
+    await numbers.scrollIntoViewIfNeeded();
     await page.waitForTimeout(2600);
-    const text = await page.locator("#figures").innerText();
-    for (const v of ["13", "5", "2004", "3"]) expect(text).toContain(v);
+    const text = await numbers.innerText();
+    for (const v of ["13", "5", "2004"]) expect(text).toContain(v);
+    await expect(page.locator("#metrics")).toContainText("countries of operation");
   });
 });
 
@@ -217,18 +206,16 @@ test.describe("contact form", () => {
     await expect(page.locator("#name")).toBeFocused();
   });
 
-  test("valid submission reaches the API and shows a clear outcome", async ({ page }) => {
+  test("valid submission shows a clear outcome", async ({ page }) => {
     await page.goto("/contact");
     await page.fill("#name", "Test Person");
     await page.fill("#email", "test@example.com");
     await page.fill("#message", "This is a test enquiry from the QA suite.");
-    const [resp] = await Promise.all([
-      page.waitForResponse("**/api/contact"),
-      page.getByRole("button", { name: /Send message/ }).click(),
-    ]);
-    // Without CONTACT_WEBHOOK_URL in production the API refuses rather than dropping the message.
-    if (resp.status() === 200) await expect(page.getByRole("status")).toContainText("Thank you");
-    else await expect(page.getByText(/temporarily unavailable|try again/i)).toBeVisible();
+    await page.getByRole("button", { name: /Send message/ }).click();
+    // Built without NEXT_PUBLIC_CONTACT_ENDPOINT or NEXT_PUBLIC_CONTACT_EMAIL, the form must say it
+    // can't send rather than pretend the message went through.
+    await expect(page.getByText(/temporarily unavailable/i)).toBeVisible();
+    await expect(page.getByRole("status")).toHaveCount(0);
   });
 });
 

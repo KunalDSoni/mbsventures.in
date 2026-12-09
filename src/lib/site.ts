@@ -4,13 +4,15 @@ export const site = {
   description:
     "MBS Ventures is the group behind thirteen operating companies across business and workforce services, financial services, infrastructure, food and hospitality, and education — operating across India, the USA and Australia.",
   /**
-   * Contact details have not been supplied yet. Fill these in to render them in
-   * the contact page and footer. Nothing is shown while a value is null.
+   * Contact details, rendered on the contact page and footer; a null value is hidden.
+   * Set them here or with NEXT_PUBLIC_CONTACT_EMAIL / _PHONE / _ADDRESS at build time.
+   * With an email set and no NEXT_PUBLIC_CONTACT_ENDPOINT, the contact form opens the
+   * visitor's email app addressed to it.
    */
   contact: {
-    email: null as string | null,
-    phone: null as string | null,
-    address: null as string | null,
+    email: (process.env.NEXT_PUBLIC_CONTACT_EMAIL || null) as string | null,
+    phone: (process.env.NEXT_PUBLIC_CONTACT_PHONE || null) as string | null,
+    address: (process.env.NEXT_PUBLIC_CONTACT_ADDRESS || null) as string | null,
   },
 };
 

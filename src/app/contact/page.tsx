@@ -27,7 +27,7 @@ export default function ContactPage() {
                 {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
                 <img src={`${base}${f.photo}`} alt={f.name} loading="eager" />
                 <p className="ct-founders__name">{f.name}</p>
-                <p className="sq-mono ct-founders__role">{f.slug === "hemendrasinh-solanki" ? "Founder, Modern Group" : "Strategy & alliances"}</p>
+                <p className="sq-mono ct-founders__role">{f.shortRole}</p>
               </li>
             ))}
           </ul>

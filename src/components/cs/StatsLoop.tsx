@@ -58,7 +58,7 @@ export function StatsLoop() {
   );
 
   return (
-    <div ref={root} id="metrics" className="cs-stats" data-theme="light" role="region" aria-label="MBS Ventures in figures">
+    <div ref={root} id="metrics" className="cs-stats" data-theme="light" role="region" tabIndex={0} aria-label="MBS Ventures in figures">
       <div className="cs-stats__track">
         {[0, 1].map((copy) => (
           <ul key={copy} className="cs-stats__list" aria-hidden={copy === 1 || undefined}>

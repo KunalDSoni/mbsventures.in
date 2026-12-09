@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const ROUTES = ["/", "/portfolio", "/group", "/insights", "/contact"];
+const ROUTES = ["/", "/portfolio", "/group", "/founders", "/insights", "/contact"];
 
 test.describe("cross-browser smoke", () => {
   for (const route of ROUTES) {
@@ -27,8 +27,8 @@ test.describe("cross-browser smoke", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    await page.getByRole("link", { name: "Insights", exact: true }).first().click();
+    await page.locator("header").getByRole("link", { name: "Chronicle", exact: true }).click();
     await expect(page).toHaveURL(/\/insights$/);
-    await expect(page.locator("h1:visible")).toContainText("Two decades");
+    await expect(page.locator("h1:visible")).toContainText("The Chronicle");
   });
 });

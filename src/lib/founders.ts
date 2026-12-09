@@ -3,6 +3,8 @@ export type Founder = {
   slug: string;
   name: string;
   role: string;
+  /** Short title for compact cards. */
+  shortRole: string;
   focus: string[];
   bio: string[];
   initials: string;
@@ -16,6 +18,7 @@ export const founders: Founder[] = [
     slug: "hemendrasinh-solanki",
     name: "Hemendra Sinh Solanki",
     role: "Founder, Modern Group",
+    shortRole: "Founder, Modern Group",
     focus: ["Operations", "Backend infrastructure", "Corporate services"],
     bio: [
       "Founder of Modern Group (est. 2004), a 700-crore conglomerate spanning staffing to managed IT services. A hands-on operations expert instrumental in driving backend infrastructure.",
@@ -29,6 +32,7 @@ export const founders: Founder[] = [
     slug: "mahesh-ahuja",
     name: "Mahesh Ahuja",
     role: "Strategy, HR, Compliance, Technology, Banking Relationships, New Alliances",
+    shortRole: "Strategy & alliances",
     focus: ["Strategy", "HR", "Compliance", "Technology", "Banking relationships", "New alliances"],
     bio: [
       "20+ years at Barclays, HSBC, and ICICI Bank. Excels in advisory roles with proven ability to drive success and cultivate high-performing teams.",
