@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Fragment_Mono, Newsreader } from "next/font/google";
+import { Inter, Inter_Tight, Fragment_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import "./cs.css";
 import "./sq.css";
+import "./lb.css";
 import { site } from "@/lib/site";
 import { ExperienceProvider } from "@/components/providers/Experience";
 import { SqHeader } from "@/components/sq/Header";
@@ -21,6 +22,13 @@ const mono = Fragment_Mono({
   variable: "--font-mono-face",
   subsets: ["latin"],
   weight: ["400"],
+  display: "swap",
+});
+
+const grotesk = Inter_Tight({
+  variable: "--font-lb-face",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -54,7 +62,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fbf7f0",
+  themeColor: "#f0ede8",
   colorScheme: "light",
 };
 
@@ -72,7 +80,7 @@ const orgJsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${display.variable} ${mono.variable} ${serif.variable} ${grotesk.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <script

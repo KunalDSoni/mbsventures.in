@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { companies, sectors, companiesInSector } from "@/lib/data";
-import { PageIntro, Words, Mark, SectionHead } from "@/components/sq/ui";
-import { CompanyIndex } from "@/components/sq/CompanyIndex";
-import { StoryGrid, EndCards, type Story } from "@/components/sq/StoryGrid";
-import type { ArtKind } from "@/components/sq/Art";
+import { companies, sectors } from "@/lib/data";
+import { Words } from "@/components/sq/ui";
+import { GeoIntro } from "@/components/lb/GeoIntro";
+import { SectorAccordion } from "@/components/lb/SectorAccordion";
+import { CompanyTiles } from "@/components/lb/CompanyTiles";
+import { Band } from "@/components/lb/Band";
 
 export const metadata: Metadata = {
   title: "Portfolio",
@@ -11,49 +12,39 @@ export const metadata: Metadata = {
   alternates: { canonical: "/portfolio" },
 };
 
-const look: Record<string, { tone: Story["tone"]; art: ArtKind }> = {
-  business: { tone: "green", art: "ledger" },
-  finance: { tone: "navy", art: "flows" },
-  infrastructure: { tone: "clay", art: "beams" },
-  food: { tone: "sand", art: "bowl" },
-  education: { tone: "ink", art: "book" },
-};
-
 export default function PortfolioPage() {
-  const sectorCards: Story[] = sectors.map((s) => ({
-    label: `${s.index} · Sector`,
-    title: s.name,
-    byline: `${companiesInSector(s.id).length} ${companiesInSector(s.id).length === 1 ? "company" : "companies"} · ${s.summary}`,
-    href: "/portfolio#index",
-    cta: "View",
-    ...look[s.id],
-  }));
   return (
     <>
-      <PageIntro
-        eyebrow="Our companies"
+      <GeoIntro
+        shapes="portfolio"
         title={
           <>
-            <Mark kind="circle" delay={1}>
-              Thirteen
-            </Mark>{" "}
-            <Words text="companies, five sectors." start={1} />
+            <Words text="Our" />
+            <br />
+            <Words text="Portfolio" start={1} />
           </>
         }
-        lead={<p>Every company in the group, with its business, area of operations and year of incorporation.</p>}
+        intro={<p>Five sectors. Thirteen companies. Each built for its market.</p>}
+        body={
+          <p>
+            Every company in the group, with its business, area of operations and year of incorporation — from payroll
+            management in 2004 to hospitality and turnkey infrastructure in 2024.
+          </p>
+        }
       />
-      <section id="index" className="sq-wrap" aria-label="Company index">
-        <SectionHead label="Index" />
-        <CompanyIndex />
-      </section>
-      <section className="sq-wrap sq-section" aria-labelledby="sectors-title">
-        <SectionHead label="Sectors" />
-        <h2 id="sectors-title" className="sr-only">
-          Sectors
+      <section className="sq-wrap lb-section" aria-labelledby="sectors-title">
+        <h2 id="sectors-title" className="lb-h2 lb-head" data-sq-reveal>
+          Our sectors
         </h2>
-        <StoryGrid stories={sectorCards} cols={3} />
+        <SectorAccordion />
       </section>
-      <EndCards />
+      <section id="index" className="sq-wrap lb-section" aria-labelledby="companies-title">
+        <h2 id="companies-title" className="lb-h2 lb-head" data-sq-reveal>
+          Our portfolio companies
+        </h2>
+        <CompanyTiles />
+      </section>
+      <Band href="/group" label="Our story" />
     </>
   );
 }

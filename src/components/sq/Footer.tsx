@@ -7,11 +7,15 @@ export function SqFooter() {
   return (
     <footer className="sq-footer">
       <div className="sq-wrap">
+        <TLink href="/contact" className="lb-touch">
+          Get in touch <span className="lb-circle-arrow" aria-hidden="true" />
+        </TLink>
         <div className="sq-footer__cols">
           <div>
             <h2>About</h2>
             <ul>
-              <li><TLink href="/group">The group</TLink></li>
+              <li><TLink href="/group">Our story</TLink></li>
+              <li><TLink href="/founders">Founders</TLink></li>
               <li><TLink href="/insights">Chronicle</TLink></li>
               <li><TLink href="/group#footprint">Footprint</TLink></li>
               <li><TLink href="/contact">Contact</TLink></li>

@@ -2,8 +2,11 @@ import { facts, companiesInSector, sectors } from "@/lib/data";
 import { Mark, Words, SectionHead } from "@/components/sq/ui";
 import { StoryGrid, EndCards, type Story } from "@/components/sq/StoryGrid";
 import { Numbers } from "@/components/sq/Numbers";
+import { Founders } from "@/components/sq/Founders";
 import { CompanyIndex } from "@/components/sq/CompanyIndex";
 import { LatestList } from "@/components/sq/Chronicle";
+import { Promo } from "@/components/lb/Promo";
+import { SectorAccordion } from "@/components/lb/SectorAccordion";
 
 const n = (id: Parameters<typeof companiesInSector>[0]) => companiesInSector(id).length;
 
@@ -89,8 +92,24 @@ export default function Home() {
         <StoryGrid stories={stories} />
       </section>
 
-      <div style={{ height: "clamp(64px, 8vw, 128px)" }} />
+      <section className="sq-wrap sq-section" aria-labelledby="founders-title">
+        <SectionHead label="Our founders" link={{ href: "/founders", text: "Meet the founders" }} />
+        <h2 id="founders-title" className="sq-h2" style={{ maxWidth: "24ch", marginBottom: 40 }} data-sq-reveal>
+          The people who built the group.
+        </h2>
+        <Founders withFilter={false} />
+      </section>
+
       <Numbers />
+
+      <section className="sq-wrap lb-section" aria-labelledby="sectors-title">
+        <div className="lb-intro__grid" style={{ minHeight: 0, gridTemplateColumns: "minmax(0,1fr) minmax(0,2fr)", gap: 48 }}>
+          <h2 id="sectors-title" className="lb-h2" data-sq-reveal>
+            Our sectors
+          </h2>
+          <SectorAccordion initial={0} />
+        </div>
+      </section>
 
       <section className="sq-wrap sq-section" aria-labelledby="companies-title">
         <SectionHead label="Our companies" link={{ href: "/portfolio", text: "Full portfolio" }} />
@@ -107,6 +126,8 @@ export default function Home() {
         </h2>
         <LatestList />
       </section>
+
+      <Promo kicker="Every incorporation, year by year, in" title="The Chronicle" href="/insights" />
 
       <EndCards />
     </>

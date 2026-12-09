@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { ContactForm } from "@/components/sections/contact/ContactForm";
 import { site } from "@/lib/site";
 import { locations } from "@/lib/data";
-import { PageIntro, Words, Mark } from "@/components/sq/ui";
+import { Words } from "@/components/sq/ui";
+import { GeoIntro } from "@/components/lb/GeoIntro";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -15,18 +16,18 @@ export default function ContactPage() {
   const places = locations.filter((l) => !("hideLabel" in l && l.hideLabel)).map((l) => l.name);
   return (
     <>
-      <PageIntro
-        eyebrow="Contact"
+      <GeoIntro
+        shapes="contact"
         title={
           <>
-            <Words text="Let's" />{" "}
-            <Mark kind="circle" i={1} delay={0.9}>
-              talk.
-            </Mark>
+            <Words text="Get in" />
+            <br />
+            <Words text="touch" start={2} />
           </>
         }
-        lead={<p>For partnerships, or enquiries about any company in the group, send us a message.</p>}
+        intro={<p>For partnerships, or enquiries about any company in the group, send us a message.</p>}
       />
+      <div style={{ height: "clamp(48px, 6vw, 96px)" }} />
       <section className="sq-wrap" style={{ paddingBottom: "clamp(64px, 8vw, 128px)" }} aria-label="Contact details and form">
         <div className="sq-contact">
           <dl className="sq-contact__dl" data-sq-reveal>
