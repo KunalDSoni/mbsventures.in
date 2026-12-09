@@ -6,15 +6,12 @@ import { cssVars } from "./ui";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
-/** Headshot with a small shape accent in the group palette. */
+/** Founder headshot. */
 function Portrait({ f }: { f: Founder }) {
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- static export, images are unoptimized */}
       <img src={`${base}${f.photo}`} alt="" className="fd-photo" loading="lazy" decoding="async" />
-      <svg viewBox="0 0 400 400" className="fd-accent" aria-hidden="true" focusable="false">
-        <circle cx="352" cy="78" r="30" className="lb-s lb-s--grow" style={cssVars({ "--o": 2 })} fill={f.tone === "black" ? "#e03c39" : "#0504aa"} />
-      </svg>
     </>
   );
 }

@@ -988,12 +988,6 @@ html[data-header="hidden"] .lb-bar {
 .fd[data-open="true"] .fd-photo {
   filter: grayscale(0);
 }
-.fd-accent {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
 .fd-media::after {
   background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 38%, transparent 60%);
   opacity: 1;
