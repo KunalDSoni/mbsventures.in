@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/sections/PageHero";
-import { Chronicle } from "@/components/sections/insights/Chronicle";
-import { ContactCta } from "@/components/sections/ContactCta";
 import { facts } from "@/lib/data";
+import { PageIntro, Words, Mark } from "@/components/sq/ui";
+import { ChronicleYears } from "@/components/sq/Chronicle";
+import { EndCards } from "@/components/sq/StoryGrid";
 
 export const metadata: Metadata = {
   title: "Insights — Chronicle",
@@ -13,18 +13,28 @@ export const metadata: Metadata = {
 export default function InsightsPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Insights · Chronicle"
-        title="Two decades, year by year."
-        intro={
+      <PageIntro
+        eyebrow="Chronicle"
+        title={
+          <>
+            <Words text="Two decades," />{" "}
+            <Mark kind="underline" i={2} delay={1}>
+              year
+            </Mark>{" "}
+            <Words text="by year." start={3} />
+          </>
+        }
+        lead={
           <p>
             A record of every incorporation in the group, from the first company in {facts.firstYear} to the most recent
             in {facts.latestYear}.
           </p>
         }
       />
-      <Chronicle />
-      <ContactCta />
+      <section className="sq-wrap" aria-label="Incorporations by year">
+        <ChronicleYears />
+      </section>
+      <EndCards />
     </>
   );
 }

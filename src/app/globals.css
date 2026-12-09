@@ -6,15 +6,15 @@
    ────────────────────────────────────────────────────────────── */
 
 @theme {
-  --color-ultra: #2b30d9;
-  --color-ultra-600: #2226b8;
+  --color-ultra: #007354;
+  --color-ultra-600: #00593f;
   --color-ultra-800: #14177a;
-  --color-ink: #070a24;
+  --color-ink: #0b0b0b;
   --color-night: #0c1033;
   --color-mist: #eef0fa;
   --color-lilac: #c9ccf6;
   --color-haze: #a9addf;
-  --color-bone: #f8f8fc;
+  --color-bone: #fbf7f0;
   --color-saffron: #ff8a3d;
 
   --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;

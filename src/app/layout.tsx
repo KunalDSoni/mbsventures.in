@@ -1,25 +1,34 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Geist_Mono } from "next/font/google";
+import { Inter, Fragment_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import "./cs.css";
+import "./sq.css";
 import { site } from "@/lib/site";
 import { ExperienceProvider } from "@/components/providers/Experience";
-import { Header } from "@/components/nav/Header";
-import { Footer } from "@/components/nav/Footer";
+import { SqHeader } from "@/components/sq/Header";
+import { SqFooter } from "@/components/sq/Footer";
+import { Reveals } from "@/components/sq/Reveals";
 
-/* Clear Street renders a licensed face (Reyhan) that cannot be redistributed;
-   Inter 400/500 is the closest openly licensed grotesk in width and x-height. */
+/* Sans for UI and card titles, a book serif for statements, a mono for labels. */
 const display = Inter({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["300", "400", "500", "600"],
   display: "swap",
 });
 
-const mono = Geist_Mono({
+const mono = Fragment_Mono({
   variable: "--font-mono-face",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400"],
+  display: "swap",
+});
+
+const serif = Newsreader({
+  variable: "--font-serif-face",
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -45,7 +54,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2e21de",
+  themeColor: "#fbf7f0",
   colorScheme: "light",
 };
 
@@ -63,7 +72,7 @@ const orgJsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${display.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <script
@@ -73,11 +82,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <ExperienceProvider>
-          <Header />
-          <main id="main" tabIndex={-1} className="outline-none">
+          <SqHeader />
+          <main id="main" tabIndex={-1} className="sq-page outline-none">
             {children}
           </main>
-          <Footer />
+          <SqFooter />
+          <Reveals />
         </ExperienceProvider>
       </body>
     </html>

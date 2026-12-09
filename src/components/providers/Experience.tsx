@@ -103,7 +103,7 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
   // Reference: the leaving page fades out (autoAlpha 1 → 0, .25s, power4.out); 250ms after
   // the new page mounts it fades in (.25s, delay .3s) and its loader reports ready.
   const pageEls = () =>
-    [document.getElementById("main"), document.querySelector<HTMLElement>("body > footer, .cs-footer")].filter(
+    [document.getElementById("main"), document.querySelector<HTMLElement>("body > footer, .cs-footer, .sq-footer")].filter(
       Boolean
     ) as HTMLElement[];
 
