@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   output: "export",
   // Lets a second local dev server run beside the first without sharing build output.
   distDir: process.env.NEXT_DIST_DIR || ".next",
-  // Project pages are served from /<repo>; set in the deploy workflow.
+  // Served from the mbsventures.in root; set a base path only for a /<repo> project-page URL.
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || "",
   images: { unoptimized: true },
   // Hide the floating Next.js dev-tools badge.

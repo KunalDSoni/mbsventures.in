@@ -27,8 +27,8 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_CONTACT_ENDPOINT: ${{ vars.CONTACT_ENDPOINT }}
-          NEXT_PUBLIC_BASE_PATH: /mbsventures.in
-          NEXT_PUBLIC_SITE_URL: https://kunaldsoni.github.io/mbsventures.in
+          NEXT_PUBLIC_BASE_PATH: ""
+          NEXT_PUBLIC_SITE_URL: https://mbsventures.in
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
