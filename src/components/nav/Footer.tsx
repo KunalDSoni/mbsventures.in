@@ -1,3 +1,8 @@
+"use client";
+
+import { useRef } from "react";
+import { gsap } from "@/lib/gsap";
+import { useSectionAnim } from "@/components/cs/useSectionAnim";
 import { sectors, facts } from "@/lib/data";
 import { site, nav } from "@/lib/site";
 import { TLink } from "@/components/ui/TLink";
@@ -9,8 +14,30 @@ import { CsButton } from "@/components/cs/CsButton";
  */
 export function Footer() {
   const { email, phone, address } = site.contact;
+  const root = useRef<HTMLElement>(null);
+  // Reference footer: the legal strip slides out from under the card
+  // (from yPercent −40, scale .98, opacity .5, origin top centre), scrubbed from the
+  // card's bottom meeting the viewport bottom to the footer's bottom meeting it.
+  useSectionAnim(root, ({ reduced }) => {
+    if (reduced) return;
+    const el = root.current!;
+    gsap.from(el.querySelector(".cs-footer__legal"), {
+      yPercent: -40,
+      scale: 0.98,
+      opacity: 0.5,
+      ease: "none",
+      transformOrigin: "top center",
+      scrollTrigger: {
+        trigger: el.querySelector(".cs-footer__card"),
+        endTrigger: el,
+        start: "bottom bottom",
+        end: "bottom bottom",
+        scrub: true,
+      },
+    });
+  });
   return (
-    <footer className="cs-footer" data-theme="light">
+    <footer ref={root} className="cs-footer" data-theme="light">
       <div className="cs-footer__card">
         <div className="cs-footer__cols">
           <div>

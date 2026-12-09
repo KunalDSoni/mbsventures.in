@@ -423,9 +423,14 @@
   /* intro: layers rise out of depth one after another (launch sequence) */
   opacity: 0;
   translate: 0 calc(140 * var(--s)) calc(-260 * var(--s));
+  /* launch sequence ≈ the reference's 3.78s intro video */
   transition:
-    opacity 0.9s var(--ease-cs) var(--d, 0s),
-    translate 1.8s var(--ease-cs) var(--d, 0s);
+    opacity 1.2s var(--ease-cs) var(--d, 0s),
+    translate 2.8s var(--ease-cs) var(--d, 0s);
+}
+.cs-board.no-intro .cs-board__plate,
+.cs-board.no-intro .cs-pane {
+  transition: none;
 }
 .cs-board.is-in .cs-board__plate,
 .cs-board.is-in .cs-pane {
@@ -462,7 +467,7 @@
   transform: translate3d(calc(var(--x, 0) * var(--e) * var(--s)), calc(var(--y, 0) * var(--e) * var(--s)), calc(var(--z, 0) * var(--e) * var(--s) + 6px));
 }
 .cs-pane--a {
-  --d: 0.12s;
+  --d: 0.25s;
   --x: -40;
   --y: -10;
   --z: 120;
@@ -472,7 +477,7 @@
   height: 46%;
 }
 .cs-pane--b {
-  --d: 0.24s;
+  --d: 0.5s;
   --x: -70;
   --y: 30;
   --z: 220;
@@ -482,7 +487,7 @@
   height: 48%;
 }
 .cs-pane--c {
-  --d: 0.36s;
+  --d: 0.75s;
   --x: 60;
   --y: -20;
   --z: 170;
@@ -492,7 +497,7 @@
   height: 38%;
 }
 .cs-pane--d {
-  --d: 0.48s;
+  --d: 1s;
   --x: 90;
   --y: 10;
   --z: 280;
@@ -628,17 +633,32 @@
   line-height: 1.1;
   letter-spacing: calc(-0.5 * var(--s));
   color: var(--sky);
-  opacity: 0;
-  transform: translate3d(0, 80px, 0);
   will-change: opacity, transform;
 }
+/* hidden until the intro tweens run (reference sets y 40 / opacity 0 on mount) */
+.cs-hero__title,
+.cs-hero__desc,
 .cs-hero__down {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-hero__title,
+  .cs-hero__desc,
+  .cs-hero__down {
+    opacity: 1;
+  }
+}
+.cs-hero__down-wrap {
   position: absolute;
   left: 50%;
   bottom: 2.444vh;
   width: 72px;
   height: 72px;
   margin-left: -36px;
+}
+.cs-hero__down {
+  width: 72px;
+  height: 72px;
   display: grid;
   place-items: center;
   border-radius: 50px;
@@ -668,6 +688,16 @@
   outline-offset: -4px;
 }
 
+/* reference ≤1290px: a single 100svh header, no scroll scrub */
+@media (min-width: 1024px) and (max-width: 1290px) {
+  .cs-hero {
+    height: 100svh;
+  }
+  .cs-hero__stage {
+    position: relative;
+  }
+}
+
 /* ── Metrics loop ──────────────────────────────────────── */
 .cs-stats {
   position: relative;
@@ -680,7 +710,16 @@
 .cs-stats__track {
   display: flex;
   width: max-content;
-  animation: cs-loop var(--loop-dur, 24s) linear infinite;
+  animation: cs-loop 24s linear infinite paused;
+  will-change: transform;
+}
+.cs-stats.active .cs-stats__track {
+  animation-play-state: running;
+}
+/* each glyph starts the first time it is half visible (reference: Rive play on 50% intersect) */
+.cs-stats__item:not(.is-on) .cs-glyph,
+.cs-stats__item:not(.is-on) .cs-glyph * {
+  animation-play-state: paused;
 }
 .cs-stats__list {
   display: flex;
@@ -753,7 +792,19 @@
   position: relative;
   z-index: 2;
   padding: calc(112 * var(--s)) 0 calc(107 * var(--s));
-  background: transparent;
+  will-change: opacity;
+}
+/* reference .bg: the section ground runs 100vh past its bottom, over the story's
+   first half-screen, and fades out with the section */
+.cs-panels::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: calc(100% + 100vh);
+  background: var(--berry);
+  z-index: -1;
 }
 .cs-panels__grid {
   width: calc(1004 * var(--s));
@@ -785,6 +836,30 @@
   width: 100%;
   height: 100%;
 }
+.cs-panel__media .cs-art {
+  transition: transform 2.5s var(--ease-cs);
+  will-change: transform;
+}
+.cs-panel__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transition: opacity 2.5s var(--ease-cs);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .cs-panel:hover .cs-panel__media .cs-art {
+    transform: scale(1.05);
+  }
+  .cs-panel:hover .cs-panel__media::after {
+    opacity: 1;
+  }
+  .cs-panel:hover .cs-panel__plus {
+    transform: scale(1.1) rotate(180deg);
+  }
+}
 .cs-panel__plus {
   position: absolute;
   right: calc(16 * var(--s));
@@ -796,9 +871,13 @@
   min-width: 32px;
   min-height: 32px;
   border-radius: 50%;
+  z-index: 3;
   background: var(--berry);
   color: #fff;
-  transition: background-color 0.5s var(--ease-cs);
+  transition:
+    transform 1.5s var(--ease-cs),
+    background-color 0.5s var(--ease-cs);
+  will-change: transform;
 }
 .cs-panel__plus svg {
   width: calc(23 * var(--s));
@@ -844,30 +923,27 @@
   background: var(--void);
 }
 .cs-scene,
-.cs-story__wash,
+.cs-story__overlay,
 .cs-story__shade {
   position: absolute;
   inset: 0;
 }
-.cs-scene {
-  opacity: 0;
-  will-change: opacity;
-}
-.cs-story__wash {
-  background: var(--berry);
-  mix-blend-mode: normal;
-  opacity: 1;
-}
+/* reference .video-container:before */
 .cs-story__shade {
-  background:
-    linear-gradient(180deg, rgba(4, 3, 19, 0.65) 0%, rgba(4, 3, 19, 0) 45%),
-    linear-gradient(0deg, rgba(4, 3, 19, 0.6) 0%, rgba(4, 3, 19, 0) 40%);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(12, 16, 24, 0) 0, rgba(12, 16, 24, 0.5));
+}
+/* reference .video-container:after — opacity 1 − sin(progress·π) per scene */
+.cs-story__overlay {
+  background: var(--berry);
+  opacity: 1;
+  will-change: opacity;
 }
 .cs-story__stage {
   position: absolute;
   left: calc(47 * var(--s));
   right: calc(47 * var(--s));
   top: calc((1.0211 + var(--k)) * 100vh);
+  height: 100vh;
   text-align: center;
 }
 .cs-story__title {
@@ -918,9 +994,21 @@
 /* ── Platform (light) ──────────────────────────────────── */
 .cs-platform {
   position: relative;
+  z-index: 1;
   background: var(--frost);
   color: var(--berry);
-  padding-bottom: calc(577 * var(--s));
+  padding-bottom: calc(36.4px + 8.68vw);
+}
+/* reference global-market:after — the light ground continues 100vh below, under the
+   showcase intro that is pulled up over it */
+.cs-platform::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -100vh;
+  width: 100%;
+  height: 100vh;
+  background: var(--frost);
 }
 .cs-platform__intro {
   position: relative;
@@ -965,31 +1053,28 @@
   letter-spacing: calc(-2.4 * var(--s));
   font-weight: 500;
 }
+/* reference .cards-col: column, gap 26.4px + 3.39vw, height = card × (n + 1.6) */
 .cs-cards {
   margin-top: calc(250 * var(--s));
+  display: flex;
+  flex-direction: column;
+  gap: calc(26.4px + 3.39vw);
+  height: calc(554 * var(--s) * (var(--cards, 2) + 1.6));
 }
 .cs-card {
-  --dim: 0;
   position: sticky;
-  top: calc(198 * var(--s));
+  top: 22vh;
+  flex: none;
   height: calc(554 * var(--s));
   border-radius: calc(23.424 * var(--s));
   overflow: hidden;
-  transform-origin: 50% 0%;
-  will-change: transform;
-}
-.cs-card + .cs-card {
-  margin-top: calc(346 * var(--s));
+  will-change: transform, opacity, background-color;
 }
 .cs-card--blue {
   background: var(--frost-2);
 }
 .cs-card--white {
   background: #fff;
-}
-.cs-card__body,
-.cs-card__media {
-  opacity: calc(1 - var(--dim) * 0.55);
 }
 .cs-card__icon {
   position: absolute;
@@ -1079,17 +1164,54 @@
 }
 
 /* ── Showcase (dark) ───────────────────────────────────── */
+/* reference studio-highlights: pulled up 100vh over the platform's light ground */
 .cs-show {
   position: relative;
-  background: var(--frost);
+  z-index: 1;
+  margin-top: -100vh;
 }
-.cs-show__mark {
+.cs-show__intro {
+  position: relative;
+  height: 300vh;
+  perspective: 1000px;
+}
+.cs-show__logo {
   position: sticky;
   top: 0;
   height: 100vh;
-  display: grid;
-  place-items: center;
-  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.cs-show__ground {
+  position: absolute;
+  inset: 0;
+  background: var(--void);
+  opacity: 0;
+}
+.cs-show__wrap {
+  position: relative;
+  transform-origin: var(--originX, 50%) var(--originY, 50%);
+}
+.cs-show__wordmark {
+  white-space: nowrap;
+}
+.cs-show__wordmark i {
+  font-style: normal;
+}
+/* midnight copy that fills the letter as the zoom passes through it */
+.cs-show__wordmark--overlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+}
+.cs-show__wordmark--overlay,
+.cs-show__wordmark--overlay span {
+  color: var(--void);
+  background: none;
+  -webkit-text-fill-color: var(--void);
 }
 .cs-show__wordmark,
 .cs-show__label {
@@ -1110,9 +1232,16 @@
 .cs-show__dark {
   position: relative;
   z-index: 1;
+  margin-top: -210vh;
+  opacity: 0;
   background: var(--void);
   color: #fff;
-  overflow: clip;
+  overflow: hidden;
+  will-change: opacity;
+}
+.cs-show__inner {
+  position: relative;
+  background: var(--void);
 }
 .cs-show__hero {
   position: relative;
@@ -1343,37 +1472,125 @@
   text-align: right;
 }
 
+/* reference rolling-list: two copies rolling up in a 6s linear loop under fades */
 .cs-show__for {
   position: relative;
-  margin-top: calc(60 * var(--s));
-  padding-bottom: calc(60 * var(--s));
+  width: calc(1346 * var(--s));
+  margin: calc(110 * var(--s)) auto 0;
+  padding-bottom: calc(120 * var(--s));
   display: grid;
-  grid-template-columns: calc(340 * var(--s)) 1fr;
-}
-.cs-show__for-sticky {
-  position: relative;
+  grid-template-columns: calc(6 / 32 * 100%) 1fr;
+  align-items: center;
 }
 .cs-show__for-label {
-  position: sticky;
-  top: 20vh;
-  padding-left: calc(46 * var(--s));
+  position: relative;
+  z-index: 2;
   font-size: calc(85.705 * var(--s));
   line-height: 1;
   letter-spacing: calc(-2.4 * var(--s));
   font-weight: 500;
 }
-.cs-show__for ul {
-  padding-top: 20vh;
+.cs-roll {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
-.cs-show__for li {
-  --lit: 0;
+.cs-roll::before,
+.cs-roll::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  z-index: 1;
+  pointer-events: none;
+}
+.cs-roll::before {
+  top: 0;
+  background: linear-gradient(180deg, var(--void) 30%, transparent 100%);
+}
+.cs-roll::after {
+  bottom: -5%;
+  background: linear-gradient(0deg, var(--void) 30%, transparent 100%);
+}
+.cs-roll__list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  animation: cs-roll 6s linear infinite;
+}
+.cs-roll__list--ghost {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 20px);
+}
+@keyframes cs-roll {
+  to {
+    transform: translate3d(0, calc(-100% - 20px), 0);
+  }
+}
+.cs-roll__item {
+  position: relative;
   font-size: calc(85.705 * var(--s));
-  line-height: 1.12;
+  line-height: 1;
   letter-spacing: calc(-2.4 * var(--s));
-  font-weight: 400;
+  font-weight: 500;
   white-space: nowrap;
-  color: color-mix(in srgb, #fff calc(var(--lit) * 100%), var(--accent));
-  opacity: calc(0.22 + var(--lit) * 0.78);
+}
+.cs-roll__item:nth-child(1) {
+  color: #573ebb;
+}
+.cs-roll__item:nth-child(2) {
+  color: #34a36c;
+}
+.cs-roll__item:nth-child(3) {
+  color: #3488a3;
+}
+.cs-roll__item:nth-child(5) {
+  color: #e85030;
+}
+
+/* tile hover replay (reference cards restart their animation on mouseenter) */
+.cs-tile__bars span {
+  transform-origin: 50% 100%;
+}
+.cs-tile.is-replay .cs-tile__bars span {
+  animation: cs-grow 1.2s var(--ease-cs) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+.cs-tile.is-replay .cs-tile__sectors li,
+.cs-tile.is-replay .cs-tile__countries li,
+.cs-tile.is-replay .cs-tile__table tr {
+  animation: cs-fade-up 0.9s var(--ease-cs) both;
+}
+.cs-tile.is-replay li:nth-child(2),
+.cs-tile.is-replay tr:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.cs-tile.is-replay li:nth-child(3),
+.cs-tile.is-replay tr:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.cs-tile.is-replay li:nth-child(4),
+.cs-tile.is-replay tr:nth-child(4) {
+  animation-delay: 0.18s;
+}
+.cs-tile.is-replay li:nth-child(5),
+.cs-tile.is-replay tr:nth-child(5) {
+  animation-delay: 0.24s;
+}
+@keyframes cs-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes cs-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
 .cs-neon {
@@ -1420,27 +1637,17 @@
   font-weight: 500;
   text-wrap: balance;
 }
-.cs-regions__tabs {
-  display: flex;
-  justify-content: center;
-  gap: calc(28 * var(--s));
-  margin-top: calc(14 * var(--s));
+/* reference: main line at .6 opacity, zone title beneath it */
+.cs-regions__title {
+  opacity: 0.6;
 }
-.cs-regions__name {
+.cs-regions__zone {
+  margin-top: calc(4 * var(--s));
   font-size: calc(48.045 * var(--s));
   line-height: 1.1;
   letter-spacing: calc(-1 * var(--s));
   font-weight: 500;
-  color: var(--muted);
-  transition: color 0.8s var(--ease-cs);
-}
-.cs-regions__name.is-on {
-  color: #fff;
-}
-.cs-regions__name:focus-visible {
-  outline: 2px solid var(--sky);
-  outline-offset: 4px;
-  border-radius: 6px;
+  will-change: opacity, transform;
 }
 .cs-regions__map {
   position: absolute;
@@ -1451,31 +1658,122 @@
   inset: 0;
 }
 .cs-regions__list {
+  --inner-percentage: 30%;
   position: absolute;
   z-index: 2;
   left: calc(67 * var(--s));
-  bottom: calc(320 * var(--s));
+  bottom: calc(160 * var(--s));
+  width: calc(320 * var(--s));
+  min-width: 260px;
 }
-.cs-regions__list li + li {
-  margin-top: calc(20 * var(--s));
+.cs-regions__inner {
+  position: relative;
+  min-height: calc(470 * var(--s));
 }
-.cs-regions__list p {
+.cs-zone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  pointer-events: none;
+}
+.cs-zone:first-child {
+  position: relative;
+}
+.cs-zone__row,
+.cs-zone__footer {
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+  opacity: 0;
+  transform: translateY(50%);
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.5s ease-out;
+}
+.cs-zone__row {
+  padding: 10px 0 10px 20px;
+}
+.cs-zone__row p {
   font-size: 16px;
-  line-height: 16px;
+  line-height: 1.3;
+  font-weight: 500;
 }
-.cs-regions__list p.muted {
+.cs-zone p.muted {
   color: var(--muted);
-  line-height: 20.8px;
+  font-weight: 400;
 }
-.cs-regions__list ul {
-  animation: cs-fade-in 0.8s var(--ease-cs) both;
+.cs-zone__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 0 0 20px;
 }
-.cs-regions__more {
-  margin: calc(53 * var(--s)) 0 calc(28 * var(--s));
-  font-size: 16px;
+.cs-zone.active {
+  pointer-events: auto;
 }
-.cs-regions__list ul + .cs-btn {
+.cs-zone.active .cs-zone__row,
+.cs-zone.active .cs-zone__footer {
+  opacity: 1;
+  transform: translateY(0);
+}
+.cs-zone.active .cs-zone__row:nth-child(1) { transition-delay: 0.5s; }
+.cs-zone.active .cs-zone__row:nth-child(2) { transition-delay: 0.55s; }
+.cs-zone.active .cs-zone__row:nth-child(3) { transition-delay: 0.6s; }
+.cs-zone.active .cs-zone__row:nth-child(4) { transition-delay: 0.65s; }
+.cs-zone.active .cs-zone__row:nth-child(5) { transition-delay: 0.7s; }
+.cs-zone.active .cs-zone__footer { transition-delay: 0.85s; }
+.cs-regions__nav {
+  display: flex;
+  gap: 12px;
   margin-top: calc(40 * var(--s));
+}
+.cs-circ {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(36px, 32.412px + 0.92vw, 48px);
+  aspect-ratio: 1;
+  border-radius: 100%;
+  background: #1e1d2b;
+  color: #fff;
+  overflow: hidden;
+}
+.cs-circ svg {
+  position: relative;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+}
+/* conic progress ring driven by the 10s timeline */
+.cs-circ__ring {
+  position: absolute;
+  left: 5%;
+  top: 5%;
+  width: 90%;
+  height: 90%;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  z-index: 1;
+  background:
+    linear-gradient(#1e1d2b, #1e1d2b) content-box no-repeat,
+    conic-gradient(#fff var(--inner-percentage), 0, #1e1d2b) border-box;
+}
+@media (hover: hover) {
+  .cs-circ:hover {
+    background: var(--berry);
+  }
+  .cs-circ:hover .cs-circ__ring {
+    background:
+      linear-gradient(var(--berry), var(--berry)) content-box no-repeat,
+      conic-gradient(#fff var(--inner-percentage), 0, var(--berry)) border-box;
+  }
+}
+.cs-circ:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 3px;
 }
 
 /* ── Get in touch ──────────────────────────────────────── */
@@ -1531,6 +1829,8 @@
   color: var(--navy);
 }
 .cs-footer__card {
+  position: relative;
+  z-index: 1;
   margin: 0 calc(36 * var(--s));
   min-height: calc(448 * var(--s));
   border-radius: calc(22.405 * var(--s));
@@ -1581,6 +1881,8 @@
   margin-top: 40px;
 }
 .cs-footer__legal {
+  position: relative;
+  will-change: transform, opacity;
   margin: 0 calc(122 * var(--s));
   border-radius: 0 0 calc(23.424 * var(--s)) calc(23.424 * var(--s));
   background: var(--ice);
@@ -1752,7 +2054,7 @@
     line-height: 1.1;
     letter-spacing: -0.5px;
   }
-  .cs-hero__down {
+  .cs-hero__down-wrap {
     display: none;
   }
 
@@ -1822,6 +2124,9 @@
   .cs-platform {
     padding-bottom: 103px;
   }
+  .cs-platform::after {
+    display: none;
+  }
   .cs-platform__intro {
     height: 62.5vw;
   }
@@ -1842,6 +2147,8 @@
   }
   .cs-cards {
     margin-top: 80px;
+    height: auto;
+    gap: 0;
   }
   .cs-card {
     position: relative;
@@ -1895,9 +2202,16 @@
     padding: 2px 0 0 10px;
   }
 
-  /* showcase: the reference's sticky wordmark sits under the content here */
-  .cs-show__mark {
+  /* showcase: the reference drops the zoom intro below 1024px */
+  .cs-show {
+    margin-top: 0;
+  }
+  .cs-show__intro {
     display: none;
+  }
+  .cs-show__dark {
+    margin-top: 0;
+    opacity: 1;
   }
   .cs-show__wordmark {
     font-size: clamp(44px, 7.4vw, 76px);
@@ -1963,30 +2277,16 @@
     font-size: 20px;
   }
   .cs-show__for {
-    margin-top: 64px;
-    padding-bottom: 120px;
+    width: auto;
+    margin: 64px 24px 0;
+    padding-bottom: 96px;
     grid-template-columns: 1fr;
+    gap: 8px;
   }
-  .cs-show__for-sticky {
-    position: sticky;
-    top: 0;
-    height: 0;
-    z-index: 1;
-  }
-  .cs-show__for-label {
-    position: absolute;
-    top: 26vh;
-    padding-left: 24px;
-    font-size: clamp(40px, 6vw, 64px);
-    letter-spacing: -1.4px;
-  }
-  .cs-show__for ul {
-    padding: 40vh 24px 0;
-  }
-  .cs-show__for li {
-    font-size: clamp(40px, 6vw, 64px);
-    letter-spacing: -1.4px;
-    white-space: normal;
+  .cs-show__for-label,
+  .cs-roll__item {
+    font-size: clamp(34px, 6vw, 64px);
+    letter-spacing: -1.2px;
   }
 
   /* regions */
@@ -2012,12 +2312,9 @@
     padding-top: 72px;
   }
   .cs-regions__title,
-  .cs-regions__name {
+  .cs-regions__zone {
     font-size: clamp(28px, 4.4vw, 44px);
     letter-spacing: -0.8px;
-  }
-  .cs-regions__tabs {
-    gap: 18px;
   }
   .cs-regions__map {
     position: relative;
@@ -2030,11 +2327,11 @@
     bottom: auto;
     margin: 24px 24px 0;
   }
-  .cs-regions__list li + li {
-    margin-top: 14px;
+  .cs-regions__list {
+    width: auto;
   }
-  .cs-regions__more {
-    margin: 28px 0 18px;
+  .cs-regions__inner {
+    min-height: 0;
   }
 
   /* get in touch */
@@ -2138,8 +2435,8 @@
     font-size: 18px;
     line-height: 19.8px;
   }
-  .cs-hero__down {
-    display: grid;
+  .cs-hero__down-wrap {
+    display: block;
     top: 792px;
     bottom: auto;
   }
@@ -2200,6 +2497,19 @@
 
 /* ── Reduced motion ────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  .cs-show {
+    margin-top: 0;
+  }
+  .cs-show__intro {
+    display: none;
+  }
+  .cs-show__dark {
+    margin-top: 0;
+    opacity: 1;
+  }
+  .cs-roll__list {
+    animation: none;
+  }
   .cs-stats__track {
     animation: none;
   }

@@ -42,8 +42,12 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
   /* ── Smooth scroll ─────────────────────────────────────── */
   useEffect(() => {
     if (prefersReducedMotion()) return;
-    const l = new Lenis({ lerp: 0.095, wheelMultiplier: 1, anchors: false });
+    // Reference: Lenis defaults (lerp .1, smoothWheel), driven by the GSAP ticker,
+    // with manual scroll restoration so ScrollTriggers always measure from the top.
+    const l = new Lenis({ anchors: false });
     l.on("scroll", ScrollTrigger.update);
+    ScrollTrigger.clearScrollMemory("manual");
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     const tick = (t: number) => l.raf(t * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);

@@ -3,16 +3,23 @@
 import dynamic from "next/dynamic";
 import { useRef } from "react";
 import { companies, companiesByYear, sectors, sectorById, facts } from "@/lib/data";
+import { gsap, bp } from "@/lib/gsap";
 import { CsButton } from "./CsButton";
-import { useScrollFrame, clamp01 } from "./useScrollFrame";
+import { useSectionAnim } from "./useSectionAnim";
 
 const NeonPanes = dynamic(() => import("./fx/NeonPanes").then((m) => m.NeonPanes), { ssr: false });
 
 /**
- * Reference ("studio-highlights"): a sticky wordmark on the light ground that the
- * dark (#040313) block scrolls over; a centred headline + button + product view;
- * a left-set statement; a 2×2 card grid (#0D111D, r 12); and a rolling "For …"
- * list whose lines brighten as they pass the label.
+ * Reference ("studio-highlights"), from its GSAP setup:
+ *  - Section pulled up 100vh over the light platform ground. A 300vh intro holds a
+ *    sticky 100vh wordmark that scales .75→1 / fades in while it rises into view.
+ *  - Once the intro reaches the top, the wordmark zooms ×300 (power2.inOut, over 100vh)
+ *    into one letter, while a midnight copy of the wordmark fades in (opacity = progress×2),
+ *    so the screen fills with the letter's dark fill.
+ *  - The dark content (margin-top −210vh) fades 0→1 and settles scale 1.05→1 over the
+ *    second half of that zoom.
+ *  - Cards replay their animation on hover (at most every 2s); the "For" list rolls in a
+ *    6s linear CSS loop under top/bottom fades.
  */
 const across = [
   "Pan India",
@@ -26,124 +33,216 @@ const across = [
   "the USA",
   "Australia",
 ];
-const accents = ["#7b6cf6", "#34a36c", "#3488a3", "#ffffff", "#e85030"];
+
+function Wordmark({ overlay = false }: { overlay?: boolean }) {
+  return (
+    <p className={`cs-show__wordmark${overlay ? " cs-show__wordmark--overlay" : ""}`} aria-hidden={overlay || undefined}>
+      MBS Ventures{" "}
+      <span>
+        Portfo<i className="center-letter">l</i>io
+      </span>
+    </p>
+  );
+}
 
 export function Showcase() {
-  const listRef = useRef<HTMLDivElement>(null);
-  const forRef = useRef<HTMLParagraphElement>(null);
+  const root = useRef<HTMLElement>(null);
 
-  useScrollFrame(listRef, (reduced) => {
-    const list = listRef.current;
-    const label = forRef.current;
-    if (!list || !label) return;
-    const anchor = label.getBoundingClientRect().top + label.offsetHeight / 2;
-    const lh = label.offsetHeight * 1.26;
-    list.querySelectorAll<HTMLElement>("li").forEach((li) => {
-      const b = li.getBoundingClientRect();
-      const d = Math.abs(b.top + b.height / 2 - anchor) / lh;
-      li.style.setProperty("--lit", reduced ? "1" : (1 - clamp01(d - 0.4)).toFixed(3));
+  useSectionAnim(root, ({ vw, vh, reduced }) => {
+    const el = root.current!;
+    const content = el.querySelector<HTMLElement>(".cs-show__dark")!;
+    const inner = el.querySelector<HTMLElement>(".cs-show__inner")!;
+    if (reduced || vw <= bp.small) {
+      gsap.set(content, { opacity: 1 });
+      return;
+    }
+    const intro = el.querySelector<HTMLElement>(".cs-show__intro")!;
+    const logo = el.querySelector<HTMLElement>(".cs-show__logo")!;
+    const wrap = el.querySelector<HTMLElement>(".cs-show__wrap")!;
+    const overlay = el.querySelector<HTMLElement>(".cs-show__wordmark--overlay")!;
+    const letter = wrap.querySelector<HTMLElement>(".center-letter")!;
+
+    // Zoom origin: the centre of the chosen letter in the wrapper's own (untransformed) box.
+    // The reference's letter sits at the middle of its wordmark; ours is off-centre, so the
+    // fixed point also drifts to the viewport centre as the zoom runs (keeps the screen inside the ink).
+    let dx = 0;
+    let dy = 0;
+    const measure = () => {
+      const ox = Math.round(letter.offsetLeft + letter.offsetWidth / 2);
+      const oy = Math.round(letter.offsetTop + letter.offsetHeight / 2 - 1);
+      wrap.style.setProperty("--originX", `${ox}px`);
+      wrap.style.setProperty("--originY", `${oy}px`);
+      dx = window.innerWidth / 2 - ((logo.clientWidth - wrap.offsetWidth) / 2 + ox);
+      dy = window.innerHeight / 2 - ((logo.clientHeight - wrap.offsetHeight) / 2 + oy);
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+
+    const introTop = () => intro.getBoundingClientRect().top + window.scrollY;
+    // g: scroll position where the intro's bottom meets the viewport bottom.
+    const g = () => introTop() + intro.offsetHeight - vh;
+
+    const ground = el.querySelector<HTMLElement>(".cs-show__ground")!;
+    const S = { x: 1 };
+    gsap.to(S, {
+      x: 300,
+      ease: "power2.inOut",
+      onUpdate: function (this: gsap.core.Tween) {
+        const p = this.progress();
+        const d = 1 - Math.pow(1 - Math.min(1, p / 0.5), 2); // drift done by halfway
+        wrap.style.transform = `matrix(${S.x}, 0, 0, ${S.x}, ${(dx * d).toFixed(2)}, ${(dy * d).toFixed(2)})`;
+        // midnight ground behind the letter closes the last slivers at the screen edges
+        ground.style.opacity = String(Math.min(1, Math.max(0, (p - 0.42) / 0.16)));
+      },
+      scrollTrigger: {
+        trigger: el,
+        start: () => introTop(),
+        end: () => g() - vh,
+        scrub: true,
+        onRefresh: measure,
+        onUpdate: ({ progress }) => {
+          overlay.style.opacity = String(Math.min(1, progress * 2));
+        },
+      },
     });
+    gsap.fromTo(
+      logo,
+      { scale: 0.75, opacity: 0 },
+      { scale: 1, opacity: 1, ease: "none", scrollTrigger: { trigger: logo, start: "top bottom", end: () => introTop(), scrub: true } }
+    );
+    gsap.fromTo(
+      content,
+      { opacity: 0 },
+      { opacity: 1, ease: "none", scrollTrigger: { trigger: el, start: () => g() - vh * 1.5, end: () => g() - vh, scrub: true } }
+    );
+    gsap.fromTo(
+      inner,
+      { scale: 1.05 },
+      { scale: 1, ease: "none", scrollTrigger: { trigger: el, start: () => g() - vh * 1.5, end: () => g() - vh, scrub: true } }
+    );
+    return () => {
+      wrap.style.transform = "";
+      overlay.style.opacity = "";
+      ground.style.opacity = "";
+    };
   });
 
+  // Hover replays a tile's animation (reference: Rive reset + play, throttled to 2s).
+  const replay = (e: React.MouseEvent<HTMLElement>) => {
+    const t = e.currentTarget;
+    if (t.dataset.busy === "1") return;
+    t.dataset.busy = "1";
+    t.classList.remove("is-replay");
+    void t.offsetWidth;
+    t.classList.add("is-replay");
+    window.setTimeout(() => (t.dataset.busy = "0"), 2000);
+  };
+
   return (
-    <section className="cs-show" aria-labelledby="show-title">
-      <div className="cs-show__mark" data-theme="light">
-        <p className="cs-show__wordmark">
-          MBS Ventures <span>Portfolio</span>
-        </p>
+    <section ref={root} className="cs-show" aria-labelledby="show-title">
+      <div className="cs-show__intro" aria-hidden="true">
+        <div className="cs-show__logo">
+          <span className="cs-show__ground" />
+          <div className="cs-show__wrap">
+            <Wordmark />
+            <Wordmark overlay />
+          </div>
+        </div>
       </div>
 
       <div className="cs-show__dark" data-theme="dark">
-        <div className="cs-show__hero">
-          <NeonPanes side="left" />
-          <h2 id="show-title" className="cs-show__title">
-            The portfolio index, with every company in the group in one view
-          </h2>
-          <CsButton href="/portfolio">Explore the portfolio</CsButton>
-          <div className="cs-show__product" aria-hidden="true">
-            <IndexView />
+        <div className="cs-show__inner">
+          <div className="cs-show__hero">
+            <NeonPanes side="left" />
+            <h2 id="show-title" className="cs-show__title">
+              The portfolio index, with every company in the group in one view
+            </h2>
+            <CsButton href="/portfolio">Explore the portfolio</CsButton>
+            <div className="cs-show__product" aria-hidden="true">
+              <IndexView />
+            </div>
           </div>
-        </div>
 
-        <div className="cs-show__statement">
-          <NeonPanes side="right" />
-          <p className="cs-show__label">
-            MBS Ventures <span>Portfolio</span>
-          </p>
-          <p className="cs-show__big">
-            Thirteen companies, five sectors and one register
-            <span> showing what each company does and where it operates</span>
-          </p>
-          <CsButton href="/portfolio">View portfolio</CsButton>
-        </div>
-
-        <div className="cs-show__grid">
-          <div className="cs-show__row">
-          <div className="cs-tile cs-tile--wide">
-            <h4>Incorporations by year</h4>
-            <YearChart />
-          </div>
-          <div className="cs-tile">
-            <h4>Sectors</h4>
-            <ul className="cs-tile__sectors">
-              {sectors.map((s) => (
-                <li key={s.id}>
-                  <i style={{ background: s.hue }} />
-                  <span>{s.name}</span>
-                  <b>{companies.filter((c) => c.sector === s.id).length}</b>
-                </li>
-              ))}
-            </ul>
-          </div>
-          </div>
-          <div className="cs-show__row">
-          <div className="cs-tile">
-            <h4>Countries</h4>
-            <ul className="cs-tile__countries">
-              <li>
-                <b>India</b>
-                <span>{companies.filter((c) => !c.international).length} companies</span>
-              </li>
-              <li>
-                <b>USA</b>
-                <span>KPO services</span>
-              </li>
-              <li>
-                <b>Australia</b>
-                <span>KPO services</span>
-              </li>
-            </ul>
-          </div>
-          <div className="cs-tile cs-tile--wide">
-            <h4>Company index</h4>
-            <table className="cs-tile__table">
-              <tbody>
-                {companiesByYear.slice(-5).map((c) => (
-                  <tr key={c.slug}>
-                    <td>{c.short}</td>
-                    <td>{sectorById[c.sector].name.split(" ")[0]}</td>
-                    <td>{c.year}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          </div>
-        </div>
-
-        <div ref={listRef} className="cs-show__for">
-          <div className="cs-show__for-sticky">
-            <p ref={forRef} className="cs-show__for-label">
-              Across
+          <div className="cs-show__statement">
+            <NeonPanes side="right" />
+            <p className="cs-show__label">
+              MBS Ventures <span>Portfolio</span>
             </p>
+            <p className="cs-show__big">
+              Thirteen companies, five sectors and one register
+              <span> showing what each company does and where it operates</span>
+            </p>
+            <CsButton href="/portfolio">View portfolio</CsButton>
           </div>
-          <ul>
-            {across.map((a, i) => (
-              <li key={`${a}${i}`} style={{ ["--accent" as string]: accents[i % accents.length] }}>
-                {a}
-              </li>
-            ))}
-          </ul>
+
+          <div className="cs-show__grid">
+            <div className="cs-show__row">
+              <div className="cs-tile cs-tile--wide" onMouseEnter={replay}>
+                <h4>Incorporations by year</h4>
+                <YearChart />
+              </div>
+              <div className="cs-tile" onMouseEnter={replay}>
+                <h4>Sectors</h4>
+                <ul className="cs-tile__sectors">
+                  {sectors.map((s) => (
+                    <li key={s.id}>
+                      <i style={{ background: s.hue }} />
+                      <span>{s.name}</span>
+                      <b>{companies.filter((c) => c.sector === s.id).length}</b>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="cs-show__row">
+              <div className="cs-tile" onMouseEnter={replay}>
+                <h4>Countries</h4>
+                <ul className="cs-tile__countries">
+                  <li>
+                    <b>India</b>
+                    <span>{companies.filter((c) => !c.international).length} companies</span>
+                  </li>
+                  <li>
+                    <b>USA</b>
+                    <span>KPO services</span>
+                  </li>
+                  <li>
+                    <b>Australia</b>
+                    <span>KPO services</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="cs-tile cs-tile--wide" onMouseEnter={replay}>
+                <h4>Company index</h4>
+                <table className="cs-tile__table">
+                  <tbody>
+                    {companiesByYear.slice(-5).map((c) => (
+                      <tr key={c.slug}>
+                        <td>{c.short}</td>
+                        <td>{sectorById[c.sector].name.split(" ")[0]}</td>
+                        <td>{c.year}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div className="cs-show__for">
+            <p className="cs-show__for-label">Across</p>
+            <div className="cs-roll" aria-label={`Across ${across.join(", ")}`} role="img">
+              {[0, 1].map((copy) => (
+                <ul key={copy} className={`cs-roll__list${copy ? " cs-roll__list--ghost" : ""}`} aria-hidden="true">
+                  {across.map((a) => (
+                    <li key={a} className="cs-roll__item">
+                      <span>{a}</span>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -157,7 +256,7 @@ function YearChart() {
       {ys.map((y) => {
         const n = companies.filter((c) => c.year === y).length;
         return (
-          <span key={y} style={{ ["--n" as string]: n }} title={`${y}: ${n}`}>
+          <span key={y} style={{ ["--n" as string]: n, ["--i" as string]: y - facts.firstYear }} title={`${y}: ${n}`}>
             <em>{String(y).slice(2)}</em>
           </span>
         );

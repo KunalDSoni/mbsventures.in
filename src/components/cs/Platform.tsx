@@ -5,6 +5,8 @@ import { Building2, Globe2 } from "lucide-react";
 import { useRef, Fragment } from "react";
 import { companies, companiesInSector, facts } from "@/lib/data";
 import { useScrollFrame, clamp01 } from "./useScrollFrame";
+import { useSectionAnim } from "./useSectionAnim";
+import { gsap, bp } from "@/lib/gsap";
 
 const GlassLoop = dynamic(
   () => import("./fx/GlassLoops").then((m) => m.GlassLoop),
@@ -18,9 +20,9 @@ const GlassBlades = dynamic(
 /**
  * Reference ("global-market"): light #EAF2FF ground. A centred statement over
  * glass blades, then a left-set 85.7px headline, then two cards (1004×554, r 23.4)
- * sticky at top 198px. As the next card slides over, the previous one scales
- * down (≈0.91) and lifts (≈−150px), tracking scroll in both directions.
+ * in a column (gap 75px, height = card × (n + 1.6)), each sticky at 22vh.
  */
+const FIXED_TOP = 0.22;
 const panIndia = companies.filter((c) => c.regions === "Pan India").length;
 
 const cards = [
@@ -77,22 +79,23 @@ export function Platform() {
         l.style.transform = `scale(${(1.25 - e * 0.25).toFixed(3)})`;
       });
     }
-    const vh = window.innerHeight;
-    const stickTop = Math.min(198, vh * 0.22);
-    cardEls.current.forEach((c, i) => {
-      const next = cardEls.current[i + 1];
+  });
+
+  // Reference card stack: every card (the last one too) tweens to yPercent −30,
+  // scale .9, opacity 0 and background #D0E3FF, scrubbed from the moment it
+  // sticks (top at 22vh) until its bottom reaches the top of the viewport.
+  useSectionAnim(root, ({ vw, vh, reduced }) => {
+    if (reduced || vw <= bp.small) return;
+    cardEls.current.forEach((c) => {
       if (!c) return;
-      // Below 1024px the reference stacks the cards in normal flow (no sticky stack).
-      if (!next || reduced || window.innerWidth < 1024) {
-        c.style.transform = "";
-        c.style.setProperty("--dim", "0");
-        return;
-      }
-      const q = clamp01(
-        1 - (next.getBoundingClientRect().top - stickTop) / (vh - stickTop),
-      );
-      c.style.transform = `translate3d(0, ${(-166 * q).toFixed(1)}px, 0) scale(${(1 - 0.1 * q).toFixed(4)})`;
-      c.style.setProperty("--dim", q.toFixed(3));
+      gsap.to(c, {
+        yPercent: -30,
+        scale: 0.9,
+        opacity: 0,
+        backgroundColor: "#D0E3FF",
+        ease: "none",
+        scrollTrigger: { trigger: c, start: () => `top top+=${vh * FIXED_TOP}`, scrub: true },
+      });
     });
   });
 
@@ -147,7 +150,7 @@ export function Platform() {
           {facts.firstYear}
         </h2>
 
-        <div className="cs-cards">
+        <div className="cs-cards" style={{ ["--cards" as string]: cards.length }}>
           {cards.map((c, i) => (
             <div
               key={c.title}

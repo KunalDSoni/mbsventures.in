@@ -1,14 +1,50 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { useRef } from "react";
+import { gsap, bp } from "@/lib/gsap";
+import { useSectionAnim } from "./useSectionAnim";
 import { facts } from "@/lib/data";
 import { TLink } from "@/components/ui/TLink";
 import { YearBarsArt, SectorRingsArt } from "./Art";
 
-/** Paired panels (reference: "Clients" / "Services"), 492×554 at 1440. */
+/**
+ * Paired panels (reference "vectors": "Clients" / "Services"), 492×554 at 1440.
+ * Cards start at opacity 0 / y 140 (80 below 1024px) and rise with power2.out,
+ * stagger .25, duration 2, scrubbed from section top hitting the viewport bottom to
+ * section bottom hitting it. The whole section then fades out as its bottom
+ * travels from the viewport centre to the top, revealing the story beneath.
+ */
 export function Panels() {
+  const root = useRef<HTMLElement>(null);
+  useSectionAnim(
+    root,
+    ({ vw, reduced }) => {
+      const el = root.current!;
+      const cards = el.querySelectorAll(".cs-panel");
+      if (reduced) {
+        gsap.set(cards, { opacity: 1, y: 0 });
+        return;
+      }
+      gsap.to(cards, {
+        opacity: 1,
+        y: 0,
+        delay: vw > bp.small || vw <= bp.xsmall ? 0 : 2.5,
+        ease: "power2.out",
+        stagger: 0.25,
+        duration: 2,
+        scrollTrigger: { trigger: el, start: "top bottom", end: "bottom bottom", scrub: vw > bp.small },
+      });
+      gsap.to(el, {
+        opacity: 0,
+        ease: "none",
+        scrollTrigger: { trigger: el, start: "bottom center", end: "bottom top", scrub: true },
+      });
+    },
+    ({ vw }) => gsap.set(root.current!.querySelectorAll(".cs-panel"), { opacity: 0, y: vw > bp.small ? 140 : 80 })
+  );
   return (
-    <section className="cs-panels" data-theme="light" aria-label="Explore the group">
+    <section ref={root} className="cs-panels" data-theme="light" aria-label="Explore the group">
       <div className="cs-panels__grid">
         <Panel href="/portfolio" title="Portfolio" art={<YearBarsArt />}>
           <b>Thirteen operating companies</b>, from payroll and banking correspondence to milk processing, each listed

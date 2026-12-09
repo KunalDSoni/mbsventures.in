@@ -4,54 +4,146 @@ import { ArrowDown } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { companies, companiesByYear, sectors, facts } from "@/lib/data";
 import { useExperience } from "@/components/providers/Experience";
-import { onReady } from "@/components/ui/Motion";
-import { useScrollFrame } from "./useScrollFrame";
+import { gsap, bp } from "@/lib/gsap";
+import { useSectionAnim } from "./useSectionAnim";
+
+/** Reference keeps this in a session store: the launch intro plays once per page load. */
+let heroPlayed = false;
+/** Length of the reference launch video (3.78s); scrolling is held until it ends. */
+const INTRO = 3.8;
 
 /**
- * Reference behaviour (1440×900):
- *  - 1800px-tall header; inner stage is sticky for the first 900px of scroll.
- *  - The stage drifts up by 12% of scroll (−108px at 900px).
- *  - Media is scrubbed by scroll position over 0→900px (linear, both directions).
- *  - The description fades 0→1 and rises 80→0px over the same 0→900px, linearly.
+ * Reference ("header"), straight from its GSAP setup:
+ *  - 200vh header, sticky 100vh inner. Scroll is stopped while the launch
+ *    sequence plays; title + scroll button rise y 80→0 (power2.inOut, 2s,
+ *    stagger .25, delay 2 on first play).
+ *  - Then, scrubbed over the header (top top → bottom bottom): header yPercent −6,
+ *    description y 80→0 / opacity 0→1 (linear) and the dashboard sequence.
+ *  - Scroll button fades out (opacity 1→0, y −10) over the first 250px.
+ *  - ≤1290px: no scrub; title, button, description rise together (1s, stagger .1).
  */
 export function Hero() {
   const root = useRef<HTMLElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
   const board = useRef<HTMLDivElement>(null);
-  const desc = useRef<HTMLParagraphElement>(null);
-  const introDone = useRef(false);
-  const { scrollTo } = useExperience();
+  const { lenis } = useExperience();
+  const lenisRef = useRef(lenis);
+  const holding = useRef(false);
+  useEffect(() => {
+    lenisRef.current = lenis;
+    // Lenis can arrive after the intro has started: honour the scroll hold.
+    if (lenis && holding.current) lenis.stop();
+  }, [lenis]);
 
-  useEffect(
-    () =>
-      onReady(() => {
-        const b = board.current;
-        if (!b) return;
+  useSectionAnim(
+    root,
+    ({ vw, reduced }) => {
+      const r = root.current!;
+      const b = board.current!;
+      const title = r.querySelector(".cs-hero__title");
+      const btn = r.querySelector(".cs-hero__down");
+      const desc = r.querySelector(".cs-hero__desc");
+      const btnWrap = r.querySelector(".cs-hero__down-wrap");
+      r.classList.add("ready");
+
+      if (reduced) {
+        b.style.setProperty("--p", "1");
         b.classList.add("is-in");
-        window.setTimeout(() => (introDone.current = true), 1400);
-      }),
-    []
+        gsap.set([title, btn, desc], { opacity: 1, y: 0 });
+        return;
+      }
+
+      if (vw <= bp.medium) {
+        // Compact: the dashboard plays through on its own (reference "full video").
+        b.classList.add("is-in");
+        gsap.fromTo(b, { "--p": 0 }, { "--p": 1, duration: INTRO, ease: "power1.inOut" });
+        gsap.fromTo(
+          [title, btn, desc],
+          { y: 80, opacity: 0 },
+          { y: 0, opacity: 1, ease: "power2.out", stagger: 0.1, duration: 1, delay: heroPlayed ? 0 : 2 }
+        );
+        heroPlayed = true;
+        return;
+      }
+
+      const replay = heroPlayed;
+      const lenisNow = lenisRef.current;
+      b.style.setProperty("--p", "0");
+      if (replay) {
+        // Returning to the page: the scroll sequence eases in instead of the launch.
+        b.classList.add("is-in", "no-intro");
+        gsap.fromTo(b, { y: 40, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, ease: "power2.inOut", duration: 1.5, delay: 0.5 });
+      } else {
+        holding.current = true;
+        lenisNow?.stop();
+        b.classList.add("is-in");
+      }
+      gsap.fromTo(
+        [title, btn],
+        { y: 80, opacity: 0 },
+        { y: 0, opacity: 1, ease: "power2.inOut", stagger: 0.25, duration: 2, delay: replay ? 0 : 2 }
+      );
+
+      const startScroll = () => {
+        heroPlayed = true;
+        holding.current = false;
+        lenisRef.current?.start();
+        gsap.to(r, {
+          yPercent: -6,
+          ease: "none",
+          scrollTrigger: { trigger: r, start: "top top", end: "bottom bottom", scrub: true },
+        });
+        gsap.fromTo(
+          btnWrap,
+          { scale: 1, opacity: 1 },
+          {
+            opacity: 0,
+            y: -10,
+            ease: "none",
+            scrollTrigger: { trigger: r, start: "top top", end: "top+=250px top", scrub: true },
+          }
+        );
+        gsap.fromTo(
+          desc,
+          { y: 80, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: r,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: true,
+              onUpdate: ({ progress }) => b.style.setProperty("--p", progress.toFixed(4)),
+            },
+          }
+        );
+      };
+      const call = gsap.delayedCall(replay ? 0 : INTRO, startScroll);
+      return () => {
+        call.kill();
+        holding.current = false;
+        lenisRef.current?.start();
+      };
+    },
+    () => {
+      const r = root.current!;
+      gsap.set([r.querySelector(".cs-hero__title"), r.querySelector(".cs-hero__down"), r.querySelector(".cs-hero__desc")], {
+        y: 40,
+        opacity: 0,
+      });
+    }
   );
 
-  useScrollFrame(root, (reduced) => {
-    const r = root.current;
-    if (!r || !stage.current || !board.current || !desc.current) return;
-    const vh = window.innerHeight;
-    const y = Math.min(Math.max(-r.getBoundingClientRect().top, 0), vh);
-    const p = reduced ? 1 : y / vh;
-    // Below 1024px the reference hero is a single, non-sticky screen: no drift,
-    // and the description is already visible on load.
-    const compact = window.innerWidth < 1024;
-    const still = reduced || compact;
-    stage.current.style.transform = still ? "" : `translate3d(0, ${-0.12 * y}px, 0)`;
-    desc.current.style.opacity = compact ? "1" : String(p);
-    desc.current.style.transform = compact ? "none" : `translate3d(0, ${80 * (1 - p)}px, 0)`;
-    board.current.style.setProperty("--p", String(reduced ? 1 : p));
-  });
+  const scrollDown = () => {
+    const y = window.innerWidth > bp.small ? window.innerHeight * 2 : window.innerHeight;
+    if (lenis) lenis.scrollTo(y, { duration: 2 });
+    else window.scrollTo({ top: y, behavior: "smooth" });
+  };
 
   return (
     <header ref={root} className="cs-hero" data-theme="light" aria-labelledby="hero-title">
-      <div ref={stage} className="cs-hero__stage">
+      <div className="cs-hero__stage">
         <div className="cs-hero__media" aria-hidden="true">
           <div className="cs-hero__persp">
             <div ref={board} className="cs-board">
@@ -63,16 +155,18 @@ export function Hero() {
           <h1 id="hero-title" className="cs-hero__title">
             Thirteen Operating Companies, One Group Built Since {facts.firstYear}
           </h1>
-          <p ref={desc} className="cs-hero__desc">
+          <p className="cs-hero__desc">
             MBS Ventures brings together operating businesses in workforce services, finance, infrastructure, food and
             education, across India, the USA and Australia, built company by company since {facts.firstYear}.
           </p>
         </div>
-        <button type="button" className="cs-hero__down" aria-label="Scroll down" onClick={() => scrollTo("#metrics")}>
-          <span className="cs-hero__down-pill">
-            <ArrowDown strokeWidth={1.5} aria-hidden="true" />
-          </span>
-        </button>
+        <span className="cs-hero__down-wrap">
+          <button type="button" className="cs-hero__down" aria-label="Scroll down" onClick={scrollDown}>
+            <span className="cs-hero__down-pill">
+              <ArrowDown strokeWidth={1.5} aria-hidden="true" />
+            </span>
+          </button>
+        </span>
       </div>
     </header>
   );

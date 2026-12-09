@@ -2,16 +2,20 @@
 
 import { useRef } from "react";
 import { facts } from "@/lib/data";
-import { useScrollFrame, smooth, clamp01 } from "./useScrollFrame";
+import { gsap, ScrollTrigger, bellEase } from "@/lib/gsap";
+import { useSectionAnim } from "./useSectionAnim";
 import { StoryFilm } from "./fx/StoryFilm";
 
 /**
- * Reference ("reasons"): 3600px section pulled up 450px under the panels.
- * A 100vh sticky background holds three full-bleed scenes. Each headline scrolls
- * naturally and its opacity follows a bell around 40% of the viewport height
- * (rising width ≈ 0.5vh, falling width ≈ 0.38vh) with a ±20px counter-drift;
- * the supporting line peaks ≈110px later. Scenes cross through black at the
- * stage boundaries; a blueberry wash fades out as the section takes over.
+ * Reference ("reasons"), from its GSAP setup:
+ *  - 400vh section pulled up 50vh; a sticky 100vh background; one 100vh title block per scene.
+ *  - Each block's ScrollTrigger runs from its top at the viewport bottom to its top at the
+ *    viewport top. Entering makes that scene active; its overlay opacity is
+ *    1 − sin(progress·π) (the last scene clears for good past halfway), so scenes cross
+ *    through a solid colour. The first scene's overlay is blueberry (#2e21de) until its
+ *    halfway point, then midnight (#040313).
+ *  - Headline: y 20→−20 with opacity on a bell ease (0→1→0), start "top+=100px bottom",
+ *    end "top top". Supporting line: y −20→20 on the same bell, "top bottom" → "top center".
  */
 const stages = [
   { title: `It began in ${facts.firstYear} with a single payroll management company`, sub: "" },
@@ -19,74 +23,99 @@ const stages = [
     title: "Over two decades, the group added company after company, sector by sector…",
     sub: "Like corporate services in 2011, forex in 2014 and HR-tech in 2018",
   },
-  { title: `Leading to ${"thirteen"} operating companies across India, the USA and Australia`, sub: "" },
+  { title: `Leading to thirteen operating companies across India, the USA and Australia`, sub: "" },
 ];
 
 export function Story() {
   const root = useRef<HTMLElement>(null);
-  const heads = useRef<(HTMLHeadingElement | null)[]>([]);
-  const subs = useRef<(HTMLParagraphElement | null)[]>([]);
-  const film = useRef<HTMLDivElement>(null);
-  const wash = useRef<HTMLDivElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
   const stageP = useRef(0);
 
-  useScrollFrame(root, (reduced) => {
-    const r = root.current;
-    if (!r) return;
-    const vh = window.innerHeight;
-    const P = -r.getBoundingClientRect().top / vh; // stage progress, 0 at section top
-    stageP.current = Math.max(0, P);
-
-    heads.current.forEach((h, k) => {
-      if (!h) return;
+  useSectionAnim(
+    root,
+    ({ reduced }) => {
+      const el = root.current!;
+      const ov = overlay.current!;
+      const blocks = Array.from(el.querySelectorAll<HTMLElement>(".cs-story__stage"));
       if (reduced) {
-        h.style.opacity = "1";
-        h.style.transform = "";
+        ov.style.opacity = "0";
+        gsap.set(el.querySelectorAll(".cs-story__title, .cs-story__sub"), { opacity: 1, y: 0 });
+        stageP.current = 0.5;
         return;
       }
-      const y = h.getBoundingClientRect().top / vh; // 0..1 of viewport
-      const peak = 0.4;
-      const t = y >= peak ? 1 - (y - peak) / 0.5 : 1 - (peak - y) / 0.378;
-      const o = smooth(t);
-      h.style.opacity = o.toFixed(3);
-      h.style.transform = `translate3d(0, ${(20 - 39 * o).toFixed(2)}px, 0)`;
-      const s = subs.current[k];
-      if (s) {
-        const peakS = 0.3;
-        const ts = y >= peakS ? 1 - (y - peakS) / 0.167 : 1 - (peakS - y) / 0.29;
-        const os = smooth(ts);
-        s.style.opacity = os.toFixed(3);
-        s.style.transform = `translate3d(0, ${(-20 + 39 * os).toFixed(2)}px, 0)`;
-      }
-    });
+      const n = blocks.length;
+      const vals = blocks.map(() => 1);
+      let active = 0;
+      let firstColor = "#2e21de";
+      const paint = () => {
+        ov.style.opacity = String(vals[active]);
+        ov.style.backgroundColor = active === 0 ? firstColor : "#040313";
+      };
+      paint();
 
-    // Scene cross-fades through black at stage boundaries (P = 1, 2); the film
-    // switches shots while the layer is fully black.
-    const o0 = reduced ? 1 : 1 - clamp01((P - 0.62) / 0.38);
-    const o1 = reduced ? 0 : clamp01((P - 1) / 0.3) * (1 - clamp01((P - 1.75) / 0.25));
-    const o2 = reduced ? 0 : clamp01((P - 2) / 0.3);
-    if (film.current) film.current.style.opacity = Math.max(o0, o1, o2).toFixed(3);
-    if (wash.current) wash.current.style.opacity = reduced ? "0" : (1 - clamp01((P + 0.5) / 1.2)).toFixed(3);
-  });
+      blocks.forEach((b, r) => {
+        const activate = () => {
+          active = r;
+          paint();
+        };
+        ScrollTrigger.create({
+          trigger: b,
+          start: "top bottom",
+          end: "top top",
+          onEnter: activate,
+          onEnterBack: activate,
+          onUpdate: ({ progress: S }) => {
+            const T = Number(Math.sin(S * Math.PI).toFixed(2));
+            vals[r] = r + 1 < n ? 1 - T : S > 0.5 ? 0 : 1 - T;
+            if (r === 0) firstColor = S > 0.5 ? "#040313" : "#2e21de";
+            if (r === active) {
+              stageP.current = r + S;
+              paint();
+            }
+          },
+        });
+
+        gsap.fromTo(
+          b.querySelector(".cs-story__title"),
+          { y: 20, opacity: 0 },
+          {
+            y: -20,
+            opacity: 1,
+            ease: bellEase(),
+            scrollTrigger: { trigger: b.querySelector(".cs-story__title"), start: () => "top+=100px bottom", end: () => "top top", scrub: true },
+          }
+        );
+        const sub = b.querySelector(".cs-story__sub");
+        if (sub && sub.textContent) {
+          gsap.fromTo(
+            sub,
+            { y: -20, opacity: 0 },
+            {
+              y: 20,
+              opacity: 1,
+              ease: bellEase(),
+              scrollTrigger: { trigger: sub, start: () => "top bottom", end: () => "top center", scrub: true },
+            }
+          );
+        }
+      });
+    }
+  );
 
   return (
     <section ref={root} className="cs-story" data-theme="dark" aria-label="How the group was built">
       <div className="cs-story__bg" aria-hidden="true">
-        <div ref={film} className="cs-scene">
+        <div className="cs-scene">
           <StoryFilm progress={stageP} />
         </div>
         <div className="cs-story__shade" />
-        <div ref={wash} className="cs-story__wash" />
+        <div ref={overlay} className="cs-story__overlay" />
       </div>
 
       {stages.map((s, k) => (
         <div key={k} className="cs-story__stage" style={{ ["--k" as string]: k }}>
-          <h2 ref={(el) => void (heads.current[k] = el)} className="cs-story__title">
-            {s.title}
-          </h2>
-          <p ref={(el) => void (subs.current[k] = el)} className="cs-story__sub">
-            {s.sub}
-          </p>
+          <h2 className="cs-story__title">{s.title}</h2>
+          <p className="cs-story__sub">{s.sub}</p>
         </div>
       ))}
     </section>
