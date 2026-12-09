@@ -20,12 +20,14 @@ if (typeof window !== "undefined") {
   );
 }
 
-type Palette = "dark" | "light";
+type Palette = "dark" | "light" | "frost";
 type Layout = "fan" | "crown";
 
 const PALETTES: Record<Palette, { a: string; b: string; c: string }> = {
   dark: { a: "#3b41f0", b: "#0a0d3a", c: "#9aa1ff" },
   light: { a: "#f3f4fd", b: "#cfd3f7", c: "#ffffff" },
+  /* Homepage light sections: matches the #EAF2FF / #FFFFFF grounds. */
+  frost: { a: "#f6f9ff", b: "#dbe7ff", c: "#ffffff" },
 };
 
 /* ── Backdrop shader: slow fbm flow, a soft key light, faint vertical streaks ── */
@@ -69,7 +71,7 @@ function Backdrop({ palette }: { palette: Palette }) {
       uB: { value: new THREE.Color(p.b) },
       uC: { value: new THREE.Color(p.c) },
       uMouse: { value: new THREE.Vector2() },
-      uLight: { value: palette === "light" ? 1 : 0 },
+      uLight: { value: palette !== "dark" ? 1 : 0 },
     };
   }, [palette]);
 
@@ -136,24 +138,28 @@ function Slabs({
   const geo = useMemo(() => new RoundedBoxGeometry(1.3, 3.9, 0.11, 4, 0.05), []);
   const mats = useMemo(
     () =>
-      companies.map((c) => {
-        const hue = new THREE.Color(sectorById[c.sector].hue);
+      companies.map((c, i) => {
+        // "frost" (homepage) uses the reference's cool blue glass instead of sector hues.
+        const hue =
+          palette === "frost"
+            ? new THREE.Color(i % 3 === 0 ? "#2e21de" : i % 3 === 1 ? "#4655ff" : "#9bbcfd")
+            : new THREE.Color(sectorById[c.sector].hue);
         return new THREE.MeshPhysicalMaterial({
-          color: palette === "light" ? new THREE.Color("#ffffff") : new THREE.Color("#f4f5ff"),
+          color: palette !== "dark" ? new THREE.Color("#ffffff") : new THREE.Color("#f4f5ff"),
           transmission: 1,
           thickness: 0.9,
-          roughness: palette === "light" ? 0.12 : 0.06,
+          roughness: palette !== "dark" ? 0.12 : 0.06,
           ior: 1.5,
           iridescence: 1,
           iridescenceIOR: 1.25,
           iridescenceThicknessMinimum: 120,
           iridescenceThicknessMaximum: 520,
           attenuationColor: hue,
-          attenuationDistance: palette === "light" ? 1.1 : 1.6,
+          attenuationDistance: palette !== "dark" ? 1.1 : 1.6,
           clearcoat: 1,
           clearcoatRoughness: 0.08,
           specularIntensity: 1,
-          envMapIntensity: palette === "light" ? 1.1 : 1.5,
+          envMapIntensity: palette !== "dark" ? 1.1 : 1.5,
         });
       }),
     [palette]
@@ -262,7 +268,7 @@ export default function PrismField({
         gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
-          gl.toneMappingExposure = palette === "light" ? 1.0 : 1.15;
+          gl.toneMappingExposure = palette !== "dark" ? 1.0 : 1.15;
           // Reveal once the first frames (and shader compilation) are done.
           requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
         }}

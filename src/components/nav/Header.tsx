@@ -1,31 +1,31 @@
 "use client";
 
-import { ChevronDown, ArrowRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { gsap } from "@/lib/gsap";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { sectors, facts } from "@/lib/data";
 import { nav } from "@/lib/site";
-import { sectors, companiesInSector, facts } from "@/lib/data";
-import { Wordmark } from "@/components/ui/Logo";
+import { Monogram } from "@/components/ui/Logo";
 import { TLink } from "@/components/ui/TLink";
-import { PillButton } from "@/components/ui/Button";
+import { CsButton } from "@/components/cs/CsButton";
+import { YearBarsArt, SectorRingsArt } from "@/components/cs/Art";
 import { useExperience } from "@/components/providers/Experience";
 
 type MenuId = "portfolio" | "group" | null;
 
-/** Routes whose first section is light. */
-const LIGHT_TOP = new Set(["/contact"]);
-
-function useSectionTheme(ref: React.RefObject<HTMLElement | null>, initial: "dark" | "light") {
-  const [theme, setTheme] = useState<"dark" | "light">(initial);
+/**
+ * The pill reads the theme of the section underneath it.
+ * Sections declare data-theme="light" (frosted light pill) or "dark" (smoked pill).
+ */
+function useSectionTheme(ref: React.RefObject<HTMLElement | null>) {
+  const [theme, setTheme] = useState<"dark" | "light">("light");
   useEffect(() => {
     let raf = 0;
     let last = "";
     const check = () => {
       raf = 0;
       const header = ref.current;
-      const y = 32;
-      const stack = document.elementsFromPoint(window.innerWidth / 2, y);
+      const stack = document.elementsFromPoint(window.innerWidth / 2, 60);
       const hit = stack.find((n) => !header?.contains(n) && !(n as HTMLElement).closest(".intro-overlay"));
       const t = (hit?.closest("[data-theme]") as HTMLElement | null)?.dataset.theme ?? "light";
       if (t !== last) {
@@ -39,7 +39,7 @@ function useSectionTheme(ref: React.RefObject<HTMLElement | null>, initial: "dar
     check();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    const iv = window.setInterval(check, 600); // catches pinned / transformed sections
+    const iv = window.setInterval(check, 500);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
@@ -50,36 +50,49 @@ function useSectionTheme(ref: React.RefObject<HTMLElement | null>, initial: "dar
   return theme;
 }
 
+const useIso = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 export function Header() {
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const mobileRef = useRef<HTMLDivElement>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState<MenuId>(null);
   const [mobile, setMobile] = useState(false);
-  const theme = useSectionTheme(headerRef, LIGHT_TOP.has(pathname) ? "light" : "dark");
+  const [panelH, setPanelH] = useState(0);
+  const theme = useSectionTheme(headerRef);
   const closeTimer = useRef<number | undefined>(undefined);
-  const openedAt = useRef(0);
   const { lenis } = useExperience();
-  const dark = theme === "dark" && !open;
 
   const close = useCallback(() => setOpen(null), []);
 
-  // Close on route change
-  useEffect(() => {
+  // Close menus on route change (state derived from the previous path, no effect needed)
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
     setOpen(null);
     setMobile(false);
-  }, [pathname]);
+  }
 
-  // Esc / outside click
+  // Esc / outside pointer dismissal
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key !== "Escape") return;
+      setOpen((o) => {
+        if (o) headerRef.current?.querySelector<HTMLElement>(`[data-trigger="${o}"]`)?.focus();
+        return null;
+      });
+      setMobile((m) => {
+        if (m) menuBtnRef.current?.focus();
+        return false;
+      });
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!headerRef.current?.contains(e.target as Node)) {
         setOpen(null);
         setMobile(false);
       }
-    };
-    const onDown = (e: PointerEvent) => {
-      if (!headerRef.current?.contains(e.target as Node)) setOpen(null);
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onDown);
@@ -89,93 +102,85 @@ export function Header() {
     };
   }, []);
 
-  // Animate mega panel
-  useEffect(() => {
-    const p = panelRef.current;
-    if (!p) return;
-    if (open) {
-      gsap.to(p, { height: "auto", duration: 0.7, ease: "expo.out" });
-      gsap.fromTo(
-        p.querySelectorAll(`[data-menu="${open}"] [data-item]`),
-        { autoAlpha: 0, y: 14 },
-        { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.035, ease: "expo.out", delay: 0.08 }
-      );
-    } else {
-      gsap.to(p, { height: 0, duration: 0.5, ease: "expo.inOut" });
-    }
+  // Measure the expanded desktop panel so height can transition between two px values.
+  useIso(() => {
+    if (!open || !panelRef.current) return;
+    setPanelH(panelRef.current.scrollHeight);
   }, [open]);
 
-  // Lock scroll for mobile sheet
+  // Mobile: lock page scroll while the card is open
   useEffect(() => {
     if (mobile) lenis?.stop();
     else lenis?.start();
     document.documentElement.style.overflow = mobile ? "hidden" : "";
+    if (mobile) mobileRef.current?.querySelector<HTMLElement>("a,button")?.focus({ preventScroll: true });
   }, [mobile, lenis]);
 
   const hoverOpen = (id: MenuId) => {
     if (!window.matchMedia("(hover: hover)").matches) return;
     window.clearTimeout(closeTimer.current);
-    setOpen((o) => {
-      if (o !== id) openedAt.current = performance.now();
-      return id;
-    });
+    setOpen(id);
   };
   const hoverClose = () => {
     if (!window.matchMedia("(hover: hover)").matches) return;
-    closeTimer.current = window.setTimeout(close, 220);
+    closeTimer.current = window.setTimeout(close, 180);
   };
+
+  const dark = theme === "dark";
+  const expanded = open !== null;
 
   return (
     <>
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-ink"
-      >
+      <a href="#main" className="cs-skip">
         Skip to content
       </a>
       <header
         ref={headerRef}
-        className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4"
+        className={`cs-header ${dark ? "is-dark" : "is-light"} ${expanded ? "is-open" : ""} ${mobile ? "is-mobile-open" : ""}`}
         onMouseLeave={hoverClose}
+        onMouseEnter={() => window.clearTimeout(closeTimer.current)}
+        onBlur={(e) => {
+          // Focus moved to another element outside the header (pointer clicks are handled above).
+          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) {
+            setOpen(null);
+            setMobile(false);
+          }
+        }}
       >
         <div
-          className={`pointer-events-auto mx-auto max-w-[1220px] overflow-hidden rounded-[30px] border backdrop-blur-xl transition-[background-color,border-color,color,box-shadow] duration-500 ${
-            dark
-              ? "border-white/15 bg-white/[0.08] text-white"
-              : "border-ink/[0.07] bg-white/80 text-ink shadow-[0_10px_40px_-20px_rgba(7,10,36,0.35)]"
-          }`}
+          className="cs-nav"
+          style={{ ["--panel-h" as string]: `${expanded ? panelH : 0}px` }}
         >
-          <div className="flex h-[60px] items-center justify-between pl-5 pr-2 sm:pl-6">
-            <TLink href="/" aria-label="MBS Ventures — home" className="rounded-md">
-              <Wordmark />
+          <div className="cs-nav__fill" aria-hidden="true" />
+          <div className="cs-nav__bar">
+            <TLink href="/" aria-label="MBS Ventures — home" className="cs-nav__logo" onMouseEnter={() => hoverOpen(null)}>
+              <Monogram className="cs-nav__mark" />
+              <span>
+                <b>MBS</b> Ventures
+              </span>
             </TLink>
 
-            <nav aria-label="Primary" className="hidden lg:block">
-              <ul className="flex items-center gap-1">
+            <nav aria-label="Primary" className="cs-nav__links">
+              <ul>
                 {nav.primary.map((item) =>
                   item.menu ? (
                     <li key={item.label} onMouseEnter={() => hoverOpen(item.menu!)}>
                       <button
                         type="button"
+                        data-trigger={item.menu}
                         aria-expanded={open === item.menu}
-                        aria-controls="mega-panel"
-                        onClick={() =>
-                          setOpen((o) => {
-                            // A click right after hover-open should not immediately close it.
-                            if (o === item.menu && performance.now() - openedAt.current > 400) return null;
-                            openedAt.current = performance.now();
-                            return item.menu!;
-                          })
-                        }
-                        className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[0.94rem] tracking-[-0.01em] transition-colors ${
-                          open === item.menu ? "bg-ink/[0.06]" : "hover:bg-current/[0.08]"
-                        }`}
+                        aria-controls="cs-mega"
+                        className={`cs-nav__item ${open === item.menu ? "is-active" : ""}`}
+                        onClick={(e) => {
+                          const next = open === item.menu ? null : item.menu!;
+                          setOpen(next);
+                          // Keyboard activation (detail 0): move focus into the panel.
+                          if (next && e.detail === 0)
+                            requestAnimationFrame(() => panelRef.current?.querySelector<HTMLElement>("a")?.focus());
+                        }}
                       >
                         {item.label}
-                        <ChevronDown
-                          className={`h-3.5 w-3.5 transition-transform duration-500 ${open === item.menu ? "rotate-180" : ""}`}
-                          strokeWidth={1.75}
-                        />
+                        <ChevronDown className="cs-nav__chev" strokeWidth={1.75} aria-hidden="true" />
                       </button>
                     </li>
                   ) : (
@@ -183,245 +188,155 @@ export function Header() {
                       <TLink
                         href={item.href}
                         aria-current={pathname === item.href ? "page" : undefined}
-                        className="block rounded-full px-4 py-2 text-[0.94rem] tracking-[-0.01em] transition-colors hover:bg-current/[0.08]"
+                        className="cs-nav__item"
                       >
                         {item.label}
                       </TLink>
                     </li>
                   )
                 )}
+                <li onMouseEnter={() => hoverOpen(null)}>
+                  <TLink href="/contact" aria-current={pathname === "/contact" ? "page" : undefined} className="cs-nav__item">
+                    Contact
+                  </TLink>
+                </li>
               </ul>
             </nav>
 
-            <div className="flex items-center gap-2">
-              <div className="hidden sm:block">
-                <PillButton href="/contact" variant={dark ? "light" : "solid"}>
-                  Get in touch
-                </PillButton>
-              </div>
+            <div className="cs-nav__actions" onMouseEnter={() => hoverOpen(null)}>
+              <CsButton href="/contact" size="small" variant={dark && !expanded ? "white" : "berry"} className="cs-nav__cta">
+                Get in touch
+              </CsButton>
               <button
+                ref={menuBtnRef}
                 type="button"
-                className={`flex h-12 items-center gap-2 rounded-full px-5 text-[0.94rem] font-medium lg:hidden ${
-                  dark ? "bg-white text-ink" : "bg-ultra text-white"
-                }`}
+                className="cs-nav__menu-btn"
                 aria-expanded={mobile}
-                aria-controls="mobile-menu"
-                onClick={() => setMobile(true)}
+                aria-controls="cs-mobile"
+                onClick={() => setMobile((m) => !m)}
               >
-                Menu
+                <span className="cs-btn__bg" aria-hidden="true" />
+                <span className="cs-btn__label">{mobile ? "Close" : "Menu"}</span>
               </button>
             </div>
           </div>
 
-          {/* Mega panel */}
-          <div
-            id="mega-panel"
-            ref={panelRef}
-            className="hidden h-0 overflow-hidden lg:block"
-            onMouseEnter={() => window.clearTimeout(closeTimer.current)}
-          >
-            <div className="border-t border-ink/[0.07] px-6 pb-6 pt-7">
-              {open === "portfolio" && (
-                <div data-menu="portfolio" className="grid grid-cols-12 gap-6">
-                  <div className="col-span-3" data-item>
-                    <p className="t-label text-ink/60">Portfolio</p>
-                    <p className="mt-4 max-w-[16rem] text-[0.95rem] leading-snug text-ink/70">
-                      {facts.count} operating companies, organised across five sectors.
-                    </p>
-                  </div>
-                  <ul className="col-span-5 grid gap-1">
-                    {sectors.map((s) => (
-                      <li key={s.id} data-item>
-                        <TLink
-                          href={`/portfolio#${s.id}`}
-                          className="group flex items-baseline justify-between gap-4 rounded-xl px-3 py-2.5 transition-colors hover:bg-mist"
-                        >
-                          <span className="flex items-baseline gap-4">
-                            <span className="t-label text-ink/60">{s.index}</span>
-                            <span className="text-[1.05rem] tracking-[-0.02em]">{s.name}</span>
-                          </span>
-                          <span className="t-label text-ink/60 transition-colors group-hover:text-ultra">
-                            {String(companiesInSector(s.id).length).padStart(2, "0")}
-                          </span>
-                        </TLink>
-                      </li>
-                    ))}
-                  </ul>
-                  <TLink
-                    href="/portfolio"
-                    data-item
-                    className="group relative col-span-4 flex min-h-[220px] flex-col justify-between overflow-hidden rounded-2xl bg-ultra p-6 text-white"
-                  >
-                    <MenuArt />
-                    <span className="t-label relative text-white/70">Index</span>
-                    <span className="relative flex items-end justify-between">
-                      <span className="t-h3 max-w-[12rem]">All {facts.count} companies</span>
-                      <ArrowRight className="h-5 w-5 transition-transform duration-500 group-hover:translate-x-1" />
-                    </span>
+          {/* Desktop mega panel: the pill grows into it */}
+          <div id="cs-mega" ref={panelRef} className="cs-mega" hidden={!expanded} onMouseEnter={() => window.clearTimeout(closeTimer.current)}>
+            {open === "portfolio" && (
+              <MegaContent
+                links={sectors.map((s) => ({ label: s.name, href: `/portfolio#${s.id}` }))}
+                small={[
+                  { label: "Portfolio index", href: "/portfolio" },
+                  { label: "Footprint", href: "/group#footprint" },
+                  { label: "Contact", href: "/contact" },
+                ]}
+                promo={{ title: "Portfolio Overview", href: "/portfolio", art: <YearBarsArt /> }}
+              />
+            )}
+            {open === "group" && (
+              <MegaContent
+                links={nav.group.map((g) => ({ label: g.label, href: g.href }))}
+                small={[
+                  { label: "Insights", href: "/insights" },
+                  { label: "Contact", href: "/contact" },
+                ]}
+                promo={{ title: "Group Overview", href: "/group", art: <SectorRingsArt /> }}
+              />
+            )}
+          </div>
+
+          {/* Mobile: the pill grows into a card */}
+          <div id="cs-mobile" ref={mobileRef} className="cs-mobile" hidden={!mobile}>
+            <div className="cs-mobile__scroll">
+              <p className="cs-mobile__label">Portfolio</p>
+              <ul>
+                {sectors.map((s) => (
+                  <li key={s.id}>
+                    <TLink href={`/portfolio#${s.id}`} onClick={() => setMobile(false)}>
+                      {s.name}
+                    </TLink>
+                  </li>
+                ))}
+                <li>
+                  <TLink href="/portfolio" onClick={() => setMobile(false)}>
+                    All {facts.count} companies
                   </TLink>
-                </div>
-              )}
-              {open === "group" && (
-                <div data-menu="group" className="grid grid-cols-12 gap-6">
-                  <div className="col-span-3" data-item>
-                    <p className="t-label text-ink/60">Group</p>
-                    <p className="mt-4 max-w-[16rem] text-[0.95rem] leading-snug text-ink/70">
-                      Built company by company since {facts.firstYear}.
-                    </p>
-                  </div>
-                  <ul className="col-span-5 grid content-start gap-1">
-                    {nav.group.map((g) => (
-                      <li key={g.href} data-item>
-                        <TLink
-                          href={g.href}
-                          className="group flex items-baseline justify-between rounded-xl px-3 py-3 transition-colors hover:bg-mist"
-                        >
-                          <span className="text-[1.05rem] tracking-[-0.02em]">{g.label}</span>
-                          <span className="text-[0.85rem] text-ink/60">{g.note}</span>
-                        </TLink>
-                      </li>
-                    ))}
-                  </ul>
-                  <TLink
-                    href="/insights"
-                    data-item
-                    className="group relative col-span-4 flex min-h-[200px] flex-col justify-between overflow-hidden rounded-2xl bg-ink p-6 text-white"
-                  >
-                    <span className="t-label text-white/70">Chronicle</span>
-                    <span className="flex items-end justify-between">
-                      <span className="t-h2 tabular-nums">
-                        {facts.firstYear}
-                        <span className="text-white/70">–{String(facts.latestYear).slice(2)}</span>
-                      </span>
-                      <ArrowRight className="h-5 w-5 transition-transform duration-500 group-hover:translate-x-1" />
-                    </span>
+                </li>
+              </ul>
+              <p className="cs-mobile__label">Group</p>
+              <ul>
+                {nav.group.map((g) => (
+                  <li key={g.href}>
+                    <TLink href={g.href} onClick={() => setMobile(false)}>
+                      {g.label}
+                    </TLink>
+                  </li>
+                ))}
+              </ul>
+              <ul className="cs-mobile__plain">
+                <li>
+                  <TLink href="/insights" onClick={() => setMobile(false)}>
+                    Insights
                   </TLink>
-                </div>
-              )}
+                </li>
+              </ul>
+            </div>
+            <div className="cs-mobile__foot">
+              <div className="cs-mobile__pills">
+                <CsButton href="/portfolio" variant="outline" onClick={() => setMobile(false)}>
+                  Portfolio index
+                </CsButton>
+                <CsButton href="/insights" variant="outline" onClick={() => setMobile(false)}>
+                  Chronicle
+                </CsButton>
+              </div>
+              <CsButton href="/contact" block onClick={() => setMobile(false)}>
+                Get in touch
+              </CsButton>
             </div>
           </div>
         </div>
       </header>
-
-      <MobileMenu open={mobile} onClose={() => setMobile(false)} />
     </>
   );
 }
 
-function MenuArt() {
+function MegaContent({
+  links,
+  small,
+  promo,
+}: {
+  links: { label: string; href: string }[];
+  small: { label: string; href: string }[];
+  promo: { title: string; href: string; art: React.ReactNode };
+}) {
   return (
-    <svg className="absolute -right-6 -top-6 h-[180px] w-[220px] opacity-60" viewBox="0 0 220 180" aria-hidden="true">
-      {Array.from({ length: 13 }).map((_, i) => (
-        <rect
-          key={i}
-          x={20 + i * 14}
-          y={140 - i * 9}
-          width="8"
-          height={30 + i * 9}
-          rx="2"
-          fill="white"
-          opacity={0.15 + i * 0.05}
-          className="transition-transform duration-700 group-hover:-translate-y-2"
-          style={{ transitionDelay: `${i * 25}ms` }}
-        />
-      ))}
-    </svg>
-  );
-}
-
-function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const first = useRef(true);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (first.current) {
-      first.current = false;
-      gsap.set(el, { autoAlpha: 0 });
-      return;
-    }
-    if (open) {
-      gsap.set(el, { autoAlpha: 1 });
-      gsap.fromTo(el, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "expo.inOut" });
-      gsap.fromTo(
-        el.querySelectorAll("[data-m]"),
-        { yPercent: 110 },
-        { yPercent: 0, duration: 1, stagger: 0.05, ease: "expo.out", delay: 0.3 }
-      );
-      el.querySelector<HTMLButtonElement>("[data-close]")?.focus();
-    } else {
-      gsap.to(el, {
-        clipPath: "inset(0% 0% 100% 0%)",
-        duration: 0.6,
-        ease: "expo.inOut",
-        onComplete: () => {
-          gsap.set(el, { autoAlpha: 0 });
-        },
-      });
-    }
-  }, [open]);
-
-  const links = [
-    { label: "Home", href: "/" },
-    { label: "Portfolio", href: "/portfolio" },
-    { label: "Group", href: "/group" },
-    { label: "Insights", href: "/insights" },
-    { label: "Contact", href: "/contact" },
-  ];
-
-  return (
-    <div
-      ref={ref}
-      id="mobile-menu"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Menu"
-      aria-hidden={!open}
-      inert={!open}
-      className="invisible fixed inset-0 z-[60] flex flex-col bg-ultra text-white lg:hidden"
-    >
-      <div className="flex h-[84px] items-center justify-between px-6 pt-3">
-        <Wordmark />
-        <button
-          data-close
-          type="button"
-          onClick={onClose}
-          className="flex h-12 items-center rounded-full bg-white px-5 text-[0.94rem] font-medium text-ink"
-        >
-          Close
-        </button>
+    <div className="cs-mega__grid">
+      <div className="cs-mega__col">
+        <ul className="cs-mega__links">
+          {links.map((l) => (
+            <li key={l.href}>
+              <TLink href={l.href}>{l.label}</TLink>
+            </li>
+          ))}
+        </ul>
+        <ul className="cs-mega__small">
+          {small.map((l) => (
+            <li key={l.href}>
+              <TLink href={l.href}>{l.label}</TLink>
+            </li>
+          ))}
+        </ul>
       </div>
-      <nav aria-label="Mobile" className="flex flex-1 flex-col justify-center px-6">
-        <ul>
-          {links.map((l, i) => (
-            <li key={l.href} className="overflow-hidden border-b border-white/15">
-              <TLink href={l.href} onClick={onClose} className="flex items-baseline justify-between py-3">
-                <span data-m className="block text-[2.6rem] leading-[1.05] tracking-[-0.045em]">
-                  {l.label}
-                </span>
-                <span data-m className="t-label block text-white/70">
-                  0{i + 1}
-                </span>
-              </TLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="px-6 pb-8">
-        <p className="t-label text-white/70">Sectors</p>
-        <ul className="mt-3 flex flex-wrap gap-2">
-          {sectors.map((s) => (
-            <li key={s.id}>
-              <TLink
-                href={`/portfolio#${s.id}`}
-                onClick={onClose}
-                className="block rounded-full border border-white/25 px-3.5 py-1.5 text-[0.85rem]"
-              >
-                {s.name}
-              </TLink>
-            </li>
-          ))}
-        </ul>
+      <div className="cs-mega__promo">
+        <div className="cs-mega__promo-art" aria-hidden="true">
+          {promo.art}
+        </div>
+        <p className="cs-mega__promo-title">{promo.title}</p>
+        <CsButton href={promo.href} variant="white" className="cs-mega__promo-btn">
+          Check now
+        </CsButton>
       </div>
     </div>
   );

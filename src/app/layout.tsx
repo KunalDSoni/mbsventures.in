@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight, Geist_Mono } from "next/font/google";
+import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./cs.css";
 import { site } from "@/lib/site";
 import { ExperienceProvider } from "@/components/providers/Experience";
 import { Header } from "@/components/nav/Header";
 import { Footer } from "@/components/nav/Footer";
-import { Cursor } from "@/components/ui/Cursor";
 
-const display = Inter_Tight({
+/* Clear Street renders a licensed face (Reyhan) that cannot be redistributed;
+   Inter 400/500 is the closest openly licensed grotesk in width and x-height. */
+const display = Inter({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
@@ -43,7 +45,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2b30d9",
+  themeColor: "#2e21de",
   colorScheme: "light",
 };
 
@@ -76,7 +78,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <Footer />
-          <Cursor />
         </ExperienceProvider>
       </body>
     </html>

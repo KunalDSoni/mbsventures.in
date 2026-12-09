@@ -1,26 +1,24 @@
-import { Hero } from "@/components/sections/home/Hero";
-import { Gateways } from "@/components/sections/home/Gateways";
-import { Narrative, Interlude } from "@/components/sections/home/Narrative";
-import { FocusAreas } from "@/components/sections/home/FocusAreas";
-import { LetterZoom } from "@/components/sections/home/LetterZoom";
-import { PortfolioIndex } from "@/components/sections/home/PortfolioIndex";
-import { Footprint } from "@/components/sections/home/Footprint";
-import { ChronicleTeaser } from "@/components/sections/home/ChronicleTeaser";
-import { ContactCta } from "@/components/sections/ContactCta";
+import { Hero } from "@/components/cs/Hero";
+import { StatsLoop } from "@/components/cs/StatsLoop";
+import { Panels } from "@/components/cs/Panels";
+import { Story } from "@/components/cs/Story";
+import { Platform } from "@/components/cs/Platform";
+import { Showcase } from "@/components/cs/Showcase";
+import { Regions } from "@/components/cs/Regions";
+import { GetInTouch } from "@/components/cs/GetInTouch";
 
+/** Section order follows the reference homepage, top to bottom. */
 export default function Home() {
   return (
-    <>
+    <div className="cs-home">
       <Hero />
-      <Gateways />
-      <Narrative />
-      <Interlude />
-      <FocusAreas />
-      <LetterZoom />
-      <PortfolioIndex />
-      <Footprint />
-      <ChronicleTeaser />
-      <ContactCta />
-    </>
+      <StatsLoop />
+      <Panels />
+      <Story />
+      <Platform />
+      <Showcase />
+      <Regions />
+      <GetInTouch />
+    </div>
   );
 }
