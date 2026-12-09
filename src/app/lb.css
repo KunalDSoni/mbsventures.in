@@ -1091,117 +1091,6 @@ html[data-header="hidden"] .lb-bar {
   }
 }
 
-/* ── Figures strip ────────────────────────────────────────── */
-.sq-strip {
-  margin-top: 44px;
-  border-top: 1px solid var(--lb-black);
-  border-bottom: 1px solid var(--lb-black);
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.sq-strip__track {
-  display: flex;
-  width: max-content;
-}
-.sq-strip__list {
-  display: flex;
-  flex: none;
-}
-.sq-strip__item {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 16px 40px 14px;
-  border-right: 1px solid rgba(0, 0, 0, 0.18);
-  white-space: nowrap;
-}
-.sq-strip__item i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  align-self: center;
-}
-.sq-strip__item b {
-  font-family: var(--font-lb);
-  font-weight: 400;
-  font-size: clamp(24px, 2vw, 32px);
-  letter-spacing: -0.02em;
-}
-.sq-strip__item .sq-mono {
-  color: rgba(0, 0, 0, 0.6);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sq-strip__track {
-    animation: sq-strip 36s linear infinite;
-  }
-  .sq-strip:hover .sq-strip__track {
-    animation-play-state: paused;
-  }
-}
-@keyframes sq-strip {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-/* ── Quieter page openers ─────────────────────────────────── */
-.lb-intro__grid {
-  min-height: min(66vh, 660px);
-}
-.lb-display {
-  font-size: clamp(48px, 5.8vw, 92px);
-}
-.lb-lead {
-  font-size: clamp(20px, 1.9vw, 28px);
-  max-width: 26ch;
-}
-.lb-intro__art {
-  display: grid;
-  place-items: center;
-  padding: clamp(28px, 4vw, 72px);
-}
-.lb-intro__art .lb-shapes {
-  position: relative;
-  inset: auto;
-  width: min(100%, 420px);
-  height: auto;
-  aspect-ratio: 1 / 1;
-}
-.lb-intro__art svg {
-  height: auto;
-}
-
-/* Contact: founders in place of shapes */
-.ct-founders {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(16px, 2vw, 28px);
-  width: min(100%, 620px);
-}
-.ct-founders img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: 50% 15%;
-  filter: grayscale(1);
-  transition: filter 0.8s var(--sq-ease);
-}
-.ct-founders li:hover img {
-  filter: grayscale(0);
-}
-.ct-founders__name {
-  margin-top: 14px;
-  font-family: var(--font-lb);
-  font-size: clamp(18px, 1.4vw, 22px);
-  letter-spacing: -0.015em;
-}
-.ct-founders__role {
-  margin-top: 4px;
-  font-size: 11px;
-  color: rgba(0, 0, 0, 0.55);
-}
-
 /* ── Quiet figure bands (light, ruled) ────────────────────── */
 .lb-stats,
 .sq-numbers {
@@ -1409,4 +1298,28 @@ html[data-header="hidden"] .lb-bar {
   .lb-tiles__grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* ── Running figures line (from main), on paper ───────────── */
+.cs-stats {
+  background: transparent;
+  color: var(--lb-black);
+  border-top: 1px solid var(--sq-line);
+  border-bottom: 1px solid var(--sq-line);
+  padding: clamp(20px, 2.4vw, 36px) 0;
+  margin-bottom: clamp(32px, 4vw, 64px);
+}
+.cs-stats .cs-glyph {
+  stroke: var(--lb-black);
+  opacity: 0.75;
+}
+.cs-stats__value {
+  font-family: var(--font-lb);
+  font-weight: 400;
+}
+.cs-stats__label {
+  color: rgba(0, 0, 0, 0.62);
+}
+.cs-stats:hover .cs-stats__track {
+  animation-play-state: paused;
 }

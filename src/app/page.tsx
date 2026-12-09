@@ -2,7 +2,7 @@ import { facts, companiesInSector } from "@/lib/data";
 import { Mark, Words, SectionHead } from "@/components/sq/ui";
 import { StoryGrid, EndCards, type Story } from "@/components/sq/StoryGrid";
 import { Numbers } from "@/components/sq/Numbers";
-import { FiguresStrip } from "@/components/sq/FiguresStrip";
+import { StatsLoop } from "@/components/cs/StatsLoop";
 import { Founders } from "@/components/sq/Founders";
 import { CompanyIndex } from "@/components/sq/CompanyIndex";
 import { LatestList } from "@/components/sq/Chronicle";
@@ -81,8 +81,8 @@ export default function Home() {
           </Mark>{" "}
           <Words text="companies that keep business moving." start={4} />
         </h1>
-        <FiguresStrip />
       </section>
+      <StatsLoop />
 
       <section className="sq-wrap" aria-label="Stories from the group">
         <StoryGrid stories={stories} />
