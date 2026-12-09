@@ -14,7 +14,7 @@ export type Founder = {
 export const founders: Founder[] = [
   {
     slug: "hemendrasinh-solanki",
-    name: "Hemendrasinh Solanki",
+    name: "Hemendra Sinh Solanki",
     role: "Founder, Modern Group",
     focus: ["Operations", "Backend infrastructure", "Corporate services"],
     bio: [

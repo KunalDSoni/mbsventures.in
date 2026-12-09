@@ -4,7 +4,7 @@ import { EndCards } from "@/components/sq/StoryGrid";
 
 export const metadata: Metadata = {
   title: "Our Founders",
-  description: "The founders and leadership behind MBS Ventures — Hemendrasinh Solanki and Mahesh Ahuja.",
+  description: "The founders and leadership behind MBS Ventures — Hemendra Sinh Solanki and Mahesh Ahuja.",
   alternates: { canonical: "/founders" },
 };
 
