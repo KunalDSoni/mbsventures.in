@@ -6,11 +6,11 @@ import { useGL, rng } from "./useGL";
 
 /**
  * Real-time stand-in for the reference's three full-bleed story films.
- * Same choreography (slow camera drift, one scene per stage, cuts through black),
+ * Same choreography (slow camera drift, one scene per stage, cuts through a light wash),
  * original content:
- *   0 — dusk: a glass office tower, lit floors, drone rising past the facade
+ *   0 — daylight: a glass office tower, drone rising past the facade
  *   1 — paperwork: a dolly between tall stacks of files and folders
- *   2 — night aerial: a city grid where thirteen towers glow, traffic streaking
+ *   2 — daytime aerial: a pale city grid where thirteen towers are outlined in blue
  * `progress.current` is the story stage progress P (0 → 3).
  */
 export function StoryFilm({ progress }: { progress: MutableRefObject<number> }) {
@@ -43,7 +43,7 @@ export function StoryFilm({ progress }: { progress: MutableRefObject<number> }) 
         },
       };
     },
-    { fov: 38, alpha: false, clear: "#05070f" }
+    { fov: 38, alpha: false, clear: "#eaf2ff" }
   );
 
   return <div ref={host} className="cs-film" aria-hidden="true" />;
@@ -65,7 +65,7 @@ function facadeTexture(seed: number, cols = 10, rows = 48, warm = 0.55, litRatio
   c.width = cols * cw;
   c.height = rows * ch;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#0a0f19";
+  g.fillStyle = "#8094b4";
   g.fillRect(0, 0, c.width, c.height);
   for (let y = 0; y < rows; y++) {
     const floorLit = r() < litRatio;
@@ -79,28 +79,28 @@ function facadeTexture(seed: number, cols = 10, rows = 48, warm = 0.55, litRatio
         const isWarm = r() < warm;
         const l = 0.55 + r() * 0.45;
         const grad = g.createLinearGradient(0, py, 0, py + h);
-        const top = isWarm ? `rgba(255,214,160,${l})` : `rgba(190,215,255,${l})`;
-        const bot = isWarm ? `rgba(200,150,95,${l * 0.8})` : `rgba(120,160,230,${l * 0.8})`;
+        const top = isWarm ? `rgba(244,240,232,${l})` : `rgba(232,241,255,${l})`;
+        const bot = isWarm ? `rgba(214,208,198,${l * 0.9})` : `rgba(176,198,232,${l * 0.9})`;
         grad.addColorStop(0, top);
         grad.addColorStop(1, bot);
         g.fillStyle = grad;
         g.fillRect(px, py, w, h);
         // furniture / people silhouettes
-        g.fillStyle = "rgba(10,14,24,0.65)";
+        g.fillStyle = "rgba(90,104,130,0.35)";
         if (r() < 0.6) g.fillRect(px + r() * w * 0.6, py + h * 0.62, w * (0.25 + r() * 0.3), h * 0.12);
         if (r() < 0.35) g.fillRect(px + r() * w * 0.8, py + h * 0.35, 3, h * 0.5);
         // ceiling light strip
-        g.fillStyle = "rgba(255,255,255,0.35)";
+        g.fillStyle = "rgba(255,255,255,0.6)";
         g.fillRect(px + 2, py + 1, w - 4, 1.5);
       } else {
-        g.fillStyle = r() < 0.5 ? "#101827" : "#0c1320";
+        g.fillStyle = r() < 0.5 ? "#7f9cc8" : "#93acd2";
         g.fillRect(px, py, w, h);
-        g.fillStyle = "rgba(120,150,200,0.06)";
+        g.fillStyle = "rgba(255,255,255,0.35)";
         g.fillRect(px, py, w, h * 0.4);
       }
     }
     // slab edge
-    g.fillStyle = "#1a2232";
+    g.fillStyle = "#f2f5fa";
     g.fillRect(0, y * ch, c.width, 3);
   }
   const tex = new THREE.CanvasTexture(c);
@@ -125,7 +125,7 @@ function towerScene(): Shot {
   // its mullions catch some sky
   const frame = new THREE.LineSegments(
     new THREE.EdgesGeometry(new THREE.BoxGeometry(36.2, 150.2, 36.2)),
-    new THREE.LineBasicMaterial({ color: 0x5d6f8f, transparent: true, opacity: 0.5 })
+    new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 })
   );
   frame.position.copy(tower.position);
   group.add(frame);
@@ -145,7 +145,7 @@ function towerScene(): Shot {
     tex.needsUpdate = true;
     const m = new THREE.Mesh(
       new THREE.BoxGeometry(w, h, w),
-      new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color().setHSL(0.6, 0.2, 0.5 + r() * 0.3) })
+      new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color().setHSL(0.6, 0.25, 0.7 + r() * 0.2) })
     );
     const ang = -Math.PI * 0.9 + r() * Math.PI * 0.8;
     const dist = 110 + r() * 260;
@@ -155,7 +155,7 @@ function towerScene(): Shot {
   // Ground glow (streets)
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(1200, 1200),
-    new THREE.MeshBasicMaterial({ color: 0x1b2438 })
+    new THREE.MeshBasicMaterial({ color: 0xd3ddec })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -10;
@@ -167,12 +167,12 @@ function towerScene(): Shot {
   group.add(
     new THREE.Points(
       lights,
-      new THREE.PointsMaterial({ color: 0xffc98a, size: 1.6, sizeAttenuation: true, transparent: true, opacity: 0.8 })
+      new THREE.PointsMaterial({ color: 0x9bb0d0, size: 1.2, sizeAttenuation: true, transparent: true, opacity: 0.35 })
     )
   );
 
-  const bg = new THREE.Color(0x2b3d5c);
-  const fog = new THREE.Fog(0x33476a, 60, 520);
+  const bg = new THREE.Color(0xdfe9fb);
+  const fog = new THREE.Fog(0xe4edfb, 90, 620);
   return {
     group,
     bg,
@@ -204,8 +204,8 @@ function paperScene(): Shot {
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
   const col = new THREE.Color();
-  const papers = [0x8796ae, 0x9fb0c8, 0x6f7f99, 0xb9c4d4, 0x55657f];
-  const accents = [0xc79a5a, 0xb4573e, 0xd9b26a];
+  const papers = [0xf4f1ea, 0xe9e5dc, 0xdfe5ee, 0xffffff, 0xcfd8e6];
+  const accents = [0x9bbcfd, 0x2e21de, 0xd9b26a];
   let k = 0;
   stacks.forEach((s) => {
     let y = 0;
@@ -230,23 +230,23 @@ function paperScene(): Shot {
   group.add(inst);
 
   // shelving behind
-  const shelf = new THREE.Mesh(new THREE.PlaneGeometry(40, 12), new THREE.MeshStandardMaterial({ color: 0x1b2a40, roughness: 1 }));
+  const shelf = new THREE.Mesh(new THREE.PlaneGeometry(40, 12), new THREE.MeshStandardMaterial({ color: 0xdbe4f2, roughness: 1 }));
   shelf.position.set(0, 4, -13);
   group.add(shelf);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x141c2a, roughness: 1 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0xe6ecf5, roughness: 1 }));
   floor.rotation.x = -Math.PI / 2;
   group.add(floor);
 
-  group.add(new THREE.HemisphereLight(0x9fb8e8, 0x0a0f1a, 1.1));
+  group.add(new THREE.HemisphereLight(0xffffff, 0xc9d3e3, 1.5));
   const key = new THREE.DirectionalLight(0xdce8ff, 1.6);
   key.position.set(-3, 8, 4);
   group.add(key);
-  const back = new THREE.PointLight(0x6f8fd0, 18, 18, 1.6);
+  const back = new THREE.PointLight(0xc7dcfe, 18, 18, 1.6);
   back.position.set(0, 3, -9);
   group.add(back);
 
-  const bg = new THREE.Color(0x0d1524);
-  const fog = new THREE.FogExp2(0x101a2c, 0.075);
+  const bg = new THREE.Color(0xeef3fb);
+  const fog = new THREE.FogExp2(0xeaf1fb, 0.045);
   return {
     group,
     bg,
@@ -268,7 +268,7 @@ function cityScene(): Shot {
   const tex = facadeTexture(41, 6, 16, 0.6, 0.4);
   const box = new THREE.BoxGeometry(1, 1, 1);
   box.translate(0, 0.5, 0);
-  const blocks = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ map: tex, color: 0x6c7fa6 }), N * N);
+  const blocks = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ map: tex, color: 0xffffff }), N * N);
   const m4 = new THREE.Matrix4();
   let k = 0;
   const towers: THREE.Vector3[] = [];
@@ -291,8 +291,8 @@ function cityScene(): Shot {
   blocks.instanceMatrix.needsUpdate = true;
   group.add(blocks);
 
-  // The thirteen: glowing outlines + roof beacons
-  const glowMat = new THREE.LineBasicMaterial({ color: 0x9bbcfd, transparent: true, opacity: 0.9 });
+  // The thirteen: blue outlines + roof beacons
+  const glowMat = new THREE.LineBasicMaterial({ color: 0x2e21de, transparent: true, opacity: 0.9 });
   const beacons: THREE.Mesh[] = [];
   towers.forEach((p) => {
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(4.6, p.y, 4.6)), glowMat);
@@ -300,21 +300,21 @@ function cityScene(): Shot {
     group.add(e);
     const b = new THREE.Mesh(
       new THREE.SphereGeometry(0.45, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0xc7dcfe, transparent: true, opacity: 0.9 })
+      new THREE.MeshBasicMaterial({ color: 0x4655ff, transparent: true, opacity: 0.9 })
     );
     b.position.set(p.x, p.y + 1.2, p.z);
     group.add(b);
     beacons.push(b);
     const halo = new THREE.Mesh(
       new THREE.CylinderGeometry(2.6, 2.6, p.y, 16, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0x4655ff, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+      new THREE.MeshBasicMaterial({ color: 0x4655ff, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false })
     );
     halo.position.set(p.x, p.y / 2, p.z);
     group.add(halo);
   });
 
   // Streets + traffic
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshBasicMaterial({ color: 0x070b16 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshBasicMaterial({ color: 0xd5deeb }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.05;
   group.add(ground);
@@ -333,13 +333,13 @@ function cityScene(): Shot {
   carGeo.setAttribute("position", new THREE.BufferAttribute(carPos, 3));
   const cars = new THREE.Points(
     carGeo,
-    new THREE.PointsMaterial({ color: 0xffd7a0, size: 0.7, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })
+    new THREE.PointsMaterial({ color: 0x6c7fa6, size: 0.6, transparent: true, opacity: 0.6, depthWrite: false })
   );
   group.add(cars);
   const half = (N * gap) / 2;
 
-  const bg = new THREE.Color(0x060a18);
-  const fog = new THREE.Fog(0x0a1230, 40, 190);
+  const bg = new THREE.Color(0xe4edfb);
+  const fog = new THREE.Fog(0xe8effb, 60, 230);
   return {
     group,
     bg,

@@ -6,8 +6,8 @@ import { useGL } from "./useGL";
 import { clamp01 } from "../useScrollFrame";
 
 /**
- * Real-time take on the studio film: a domino arc of tall glass panes whose
- * edges glow violet → magenta → cyan. A slow wave travels along the row and
+ * Real-time take on the studio film: a domino arc of tall frosted-glass panes whose
+ * edges are tinted violet → magenta → cyan (normal blending, for a light ground). A slow wave travels along the row and
  * the arc swings with scroll (both directions). `side` mirrors the arc.
  */
 const vert = /* glsl */ `
@@ -36,8 +36,8 @@ const frag = /* glsl */ `
     float halo = exp(-edge * 16.0) * 0.35;       // soft glow inside the glass
     float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.0);
     vec3 col = neon(fract(uHue + vUv.y * 0.35));
-    vec3 glass = mix(vec3(0.12, 0.10, 0.35), vec3(0.55, 0.50, 0.95), fres);
-    vec3 outc = glass * 0.35 + col * (rim * 1.6 + halo) * uGlow;
+    vec3 glass = mix(vec3(0.95, 0.96, 1.00), vec3(0.78, 0.76, 1.00), fres);
+    vec3 outc = mix(glass, col, clamp((rim * 1.6 + halo) * uGlow, 0.0, 1.0));
     float a = clamp(0.10 + fres * 0.25 + rim * 0.9 + halo, 0.0, 1.0);
     gl_FragColor = vec4(outc, a);
     #include <colorspace_fragment>
@@ -65,7 +65,6 @@ export function NeonPanes({ side = "left" }: { side?: "left" | "right" }) {
           fragmentShader: frag,
           transparent: true,
           depthWrite: false,
-          blending: THREE.AdditiveBlending,
           side: THREE.DoubleSide,
           uniforms: { uHue: { value: (i / N) * 0.8 }, uGlow: { value: 1 } },
         });

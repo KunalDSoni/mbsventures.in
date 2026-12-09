@@ -3,16 +3,16 @@
 import { ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { sectors, facts } from "@/lib/data";
+import { sectors, facts, companiesByYear } from "@/lib/data";
+import { YearBarsArt, SectorRingsArt } from "@/components/cs/Art";
 import { nav } from "@/lib/site";
 import { Monogram } from "@/components/ui/Logo";
 import { TLink } from "@/components/ui/TLink";
 import { CsButton } from "@/components/cs/CsButton";
-import { YearBarsArt, SectorRingsArt } from "@/components/cs/Art";
 import { useExperience } from "@/components/providers/Experience";
 import { gsap } from "@/lib/gsap";
 
-type MenuId = "portfolio" | "group" | null;
+type MenuId = "portfolio" | "companies" | "group" | null;
 
 /**
  * The pill reads the theme of the section underneath it.
@@ -61,7 +61,6 @@ export function Header() {
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState<MenuId>(null);
   const [mobile, setMobile] = useState(false);
-  const [panelH, setPanelH] = useState(0);
   const theme = useSectionTheme(headerRef);
   const closeTimer = useRef<number | undefined>(undefined);
   const { lenis } = useExperience();
@@ -118,10 +117,62 @@ export function Header() {
     };
   }, []);
 
-  // Measure the expanded desktop panel so height can transition between two px values.
+  // Reference Menu open/close/switch timelines (GSAP), driven by `open`.
+  const prevOpen = useRef<MenuId>(null);
   useIso(() => {
-    if (!open || !panelRef.current) return;
-    setPanelH(panelRef.current.scrollHeight);
+    const panel = panelRef.current;
+    if (!panel) return;
+    const prev = prevOpen.current;
+    prevOpen.current = open;
+    if (prev === open) return;
+    const bg = panel.querySelector<HTMLElement>(".cs-mega__bg")!;
+    const parts = {
+      links: panel.querySelector<HTMLElement>(".cs-mega__links-wrap")!,
+      left: panel.querySelector<HTMLElement>(".cs-mega__left")!,
+      legal: panel.querySelector<HTMLElement>(".cs-mega__legal")!,
+      thumbs: panel.querySelector<HTMLElement>(".cs-mega__thumbs")!,
+    };
+    const all = [bg, parts.links, parts.left, parts.legal, parts.thumbs];
+    const setActive = (sel: string, id: MenuId) =>
+      panel.querySelectorAll<HTMLElement>(sel).forEach((n) => n.classList.toggle("active", n.dataset.target === id));
+
+    if (open && !prev) {
+      // openAnimation
+      const swaps = panel.querySelectorAll<HTMLElement>(".cs-mega__list, .cs-mega__thumb");
+      gsap.killTweensOf([...all, ...swaps]);
+      gsap.set([...all, ...swaps], { clearProps: "all" });
+      setActive(".cs-mega__list, .cs-mega__thumb", open);
+      gsap.set(panel, { autoAlpha: 1 });
+      gsap.fromTo(parts.links, { autoAlpha: 0, y: -20 }, { autoAlpha: 1, y: 0, ease: "power4.out", duration: 1, delay: 0.15 });
+      gsap.fromTo(parts.left, { autoAlpha: 0, y: -20 }, { autoAlpha: 1, y: 0, ease: "power4.out", duration: 1, delay: 0.25 });
+      gsap.fromTo(parts.legal, { autoAlpha: 0, y: -20 }, { autoAlpha: 1, y: 0, ease: "power4.out", duration: 1, delay: 0.35 });
+      gsap.fromTo(parts.thumbs, { scale: 0.98, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, ease: "power4.out", duration: 1, delay: 0.45 });
+      gsap.from(bg, { transformOrigin: "top", yPercent: -100, ease: "power4.inOut", duration: 0.5 });
+    } else if (open && prev) {
+      // switching tabs: list slides ±20px, card cross-fades with a 1.05→1 settle
+      const order: MenuId[] = ["portfolio", "companies", "group"];
+      const dir = order.indexOf(open) > order.indexOf(prev) ? -1 : 1;
+      const from = panel.querySelector<HTMLElement>(`.cs-mega__list[data-target="${prev}"]`);
+      const to = panel.querySelector<HTMLElement>(`.cs-mega__list[data-target="${open}"]`);
+      if (from) gsap.fromTo(from, { x: 0, opacity: 1 }, { x: 20 * dir, opacity: 0, duration: 0.25 });
+      if (to) gsap.fromTo(to, { x: 20 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: 0.25 });
+      const tf = panel.querySelector<HTMLElement>(`.cs-mega__thumb[data-target="${prev}"]`);
+      const tt = panel.querySelector<HTMLElement>(`.cs-mega__thumb[data-target="${open}"]`);
+      if (tf) gsap.fromTo(tf, { scale: 1, opacity: 0 }, { scale: 0.9, opacity: 1, duration: 0.25 });
+      if (tt) gsap.fromTo(tt, { scale: 1.05, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25 });
+      setActive(".cs-mega__list, .cs-mega__thumb", open);
+    } else {
+      // closeAnimation
+      gsap.to(bg, { transformOrigin: "top", yPercent: -100, ease: "power4.inOut", duration: 0.25 });
+      gsap.killTweensOf([parts.links, parts.left, parts.legal, parts.thumbs]);
+      gsap.to([parts.links, parts.left, parts.legal, parts.thumbs], { autoAlpha: 0, y: -10, ease: "power4.inOut", duration: 0.1 });
+      const t = window.setTimeout(() => {
+        if (prevOpen.current) return;
+        gsap.set(panel, { autoAlpha: 0 });
+        gsap.set(all, { clearProps: "all" });
+      }, 250);
+      return () => window.clearTimeout(t);
+    }
   }, [open]);
 
   // Mobile: lock page scroll while the card is open
@@ -163,10 +214,7 @@ export function Header() {
           }
         }}
       >
-        <div
-          className="cs-nav"
-          style={{ ["--panel-h" as string]: `${expanded ? panelH : 0}px` }}
-        >
+        <div className="cs-nav">
           <div className="cs-nav__fill" aria-hidden="true" />
           <div className="cs-nav__bar">
             <TLink href="/" aria-label="MBS Ventures — home" className="cs-nav__logo" onMouseEnter={() => hoverOpen(null)}>
@@ -192,7 +240,7 @@ export function Header() {
                           setOpen(next);
                           // Keyboard activation (detail 0): move focus into the panel.
                           if (next && e.detail === 0)
-                            requestAnimationFrame(() => panelRef.current?.querySelector<HTMLElement>("a")?.focus());
+                            requestAnimationFrame(() => panelRef.current?.querySelector<HTMLElement>(".cs-mega__list.active a")?.focus());
                         }}
                       >
                         {item.label}
@@ -237,29 +285,60 @@ export function Header() {
             </div>
           </div>
 
-          {/* Desktop mega panel: the pill grows into it */}
-          <div id="cs-mega" ref={panelRef} className="cs-mega" hidden={!expanded} onMouseEnter={() => window.clearTimeout(closeTimer.current)}>
-            {open === "portfolio" && (
-              <MegaContent
-                links={sectors.map((s) => ({ label: s.name, href: `/portfolio#${s.id}` }))}
-                small={[
-                  { label: "Portfolio index", href: "/portfolio" },
-                  { label: "Footprint", href: "/group#footprint" },
-                  { label: "Contact", href: "/contact" },
-                ]}
-                promo={{ title: "Portfolio Overview", href: "/portfolio", art: <YearBarsArt /> }}
-              />
-            )}
-            {open === "group" && (
-              <MegaContent
-                links={nav.group.map((g) => ({ label: g.label, href: g.href }))}
-                small={[
-                  { label: "Insights", href: "/insights" },
-                  { label: "Contact", href: "/contact" },
-                ]}
-                promo={{ title: "Group Overview", href: "/group", art: <SectorRingsArt /> }}
-              />
-            )}
+          {/* Desktop mega panel (reference Menu): every tab stays mounted; GSAP above animates it */}
+          <div
+            id="cs-mega"
+            ref={panelRef}
+            className="cs-mega"
+            aria-hidden={!expanded}
+            inert={!expanded}
+            onMouseEnter={() => window.clearTimeout(closeTimer.current)}
+          >
+            <span className="cs-mega__bg" aria-hidden="true" />
+            <div className="cs-mega__left">
+              <Monogram className="cs-mega__mark" />
+            </div>
+            <div className="cs-mega__center">
+              <div className="cs-mega__links-wrap">
+                {megaMenus.map((m) => (
+                  <ul key={m.id} data-target={m.id} className={`cs-mega__list${m.links.length > 5 ? " is-cols" : ""}`}>
+                    {m.links.map((l) => (
+                      <li key={l.label}>
+                        <TLink href={l.href} onClick={close}>
+                          {l.label}
+                        </TLink>
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+              <ul className="cs-mega__legal">
+                {megaLegal.map((l) => (
+                  <li key={l.label}>
+                    <TLink href={l.href} onClick={close}>
+                      {l.label}
+                    </TLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="cs-mega__right">
+              <div className="cs-mega__thumbs">
+                {megaMenus.map((m) => (
+                  <div key={m.id} data-target={m.id} className="cs-mega__thumb">
+                    <div className="cs-mega__thumb-art" aria-hidden="true">
+                      {m.thumb.art}
+                    </div>
+                    <div className="cs-mega__thumb-body">
+                      <p className="cs-mega__thumb-title">{m.thumb.title}</p>
+                      <CsButton href={m.thumb.href} variant="white" onClick={close}>
+                        {m.thumb.cta}
+                      </CsButton>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* Mobile: the pill grows into a card */}
@@ -318,42 +397,30 @@ export function Header() {
   );
 }
 
-function MegaContent({
-  links,
-  small,
-  promo,
-}: {
+const megaMenus: {
+  id: Exclude<MenuId, null>;
   links: { label: string; href: string }[];
-  small: { label: string; href: string }[];
-  promo: { title: string; href: string; art: React.ReactNode };
-}) {
-  return (
-    <div className="cs-mega__grid">
-      <div className="cs-mega__col">
-        <ul className="cs-mega__links">
-          {links.map((l) => (
-            <li key={l.href}>
-              <TLink href={l.href}>{l.label}</TLink>
-            </li>
-          ))}
-        </ul>
-        <ul className="cs-mega__small">
-          {small.map((l) => (
-            <li key={l.href}>
-              <TLink href={l.href}>{l.label}</TLink>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="cs-mega__promo">
-        <div className="cs-mega__promo-art" aria-hidden="true">
-          {promo.art}
-        </div>
-        <p className="cs-mega__promo-title">{promo.title}</p>
-        <CsButton href={promo.href} variant="white" className="cs-mega__promo-btn">
-          Check now
-        </CsButton>
-      </div>
-    </div>
-  );
-}
+  thumb: { title: string; cta: string; href: string; art: React.ReactNode };
+}[] = [
+  {
+    id: "portfolio",
+    links: sectors.map((s) => ({ label: s.name, href: `/portfolio#${s.id}` })),
+    thumb: { title: "Portfolio Overview", cta: "Check now", href: "/portfolio", art: <YearBarsArt /> },
+  },
+  {
+    id: "companies",
+    links: companiesByYear.map((c) => ({ label: c.short, href: `/portfolio#${c.sector}` })),
+    thumb: { title: `All ${facts.count} companies`, cta: "View index", href: "/portfolio", art: <SectorRingsArt /> },
+  },
+  {
+    id: "group",
+    links: nav.group.map((g) => ({ label: g.label, href: g.href })),
+    thumb: { title: "About the group", cta: "Learn more", href: "/group", art: <SectorRingsArt ground={false} /> },
+  },
+];
+
+const megaLegal = [
+  { label: "Portfolio index", href: "/portfolio" },
+  { label: "Chronicle", href: "/insights" },
+  { label: "Contact", href: "/contact" },
+];

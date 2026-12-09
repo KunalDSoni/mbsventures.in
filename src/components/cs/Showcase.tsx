@@ -150,7 +150,7 @@ export function Showcase() {
         </div>
       </div>
 
-      <div className="cs-show__dark" data-theme="dark">
+      <div className="cs-show__dark" data-theme="light">
         <div className="cs-show__inner">
           <div className="cs-show__hero">
             <NeonPanes side="left" />

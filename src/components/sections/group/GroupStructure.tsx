@@ -95,10 +95,10 @@ export function Growth() {
   );
 
   return (
-    <section ref={root} data-theme="dark" className="relative bg-ink py-28 text-white md:py-40" aria-labelledby="growth-title">
+    <section ref={root} data-theme="light" className="relative bg-mist py-28 text-ink md:py-40" aria-labelledby="growth-title">
       <div className="shell">
         <div className="grid-12 gap-y-6">
-          <p className="t-label col-span-12 text-white/70 md:col-span-3">Growth</p>
+          <p className="t-label col-span-12 text-ink/60 md:col-span-3">Growth</p>
           <SplitReveal id="growth-title" className="t-h1 col-span-12 text-balance md:col-span-9">
             From one company in {facts.firstYear} to {facts.count} by {facts.latestYear}.
           </SplitReveal>
@@ -112,8 +112,8 @@ export function Growth() {
           >
             {[0, 5, 10, facts.count].map((n) => (
               <g key={n}>
-                <line x1="20" x2={W - 20} y1={yy(n)} y2={yy(n)} stroke="white" strokeOpacity=".1" />
-                <text x={W - 20} y={yy(n) - 8} textAnchor="end" className="fill-white/40 font-mono text-[11px]">
+                <line x1="20" x2={W - 20} y1={yy(n)} y2={yy(n)} stroke="#070a24" strokeOpacity=".1" />
+                <text x={W - 20} y={yy(n) - 8} textAnchor="end" className="fill-ink/50 font-mono text-[11px]">
                   {n}
                 </text>
               </g>
@@ -125,10 +125,10 @@ export function Growth() {
                 <g key={c.year}>
                   <circle data-dot cx={x(c.year)} cy={yy(n)} r="5" fill="#ff8a3d" />
                   <circle cx={x(c.year)} cy={yy(n)} r="11" fill="none" stroke="#ff8a3d" strokeOpacity=".35" />
-                  <text x={x(c.year)} y={H} textAnchor="middle" className="fill-white/50 font-mono text-[11px]">
+                  <text x={x(c.year)} y={H} textAnchor="middle" className="fill-ink/60 font-mono text-[11px]">
                     {c.year}
                   </text>
-                  <text x={x(c.year)} y={yy(n) - 20} textAnchor="middle" className="fill-white font-mono text-[11px]">
+                  <text x={x(c.year)} y={yy(n) - 20} textAnchor="middle" className="fill-ink font-mono text-[11px]">
                     +{c.companies.length}
                   </text>
                 </g>

@@ -29,8 +29,11 @@ export function YearBarsArt({ className = "" }: { className?: string }) {
         const x = 46 + i * 24;
         return (
           <g key={c.slug} transform={`skewY(-12) translate(0 ${i * 4})`}>
-            <rect x={x} y={300 - h} width="16" height={h} rx="2" fill={`url(#gb${u})`} />
-            <rect x={x} y={300 - h} width="16" height="2" fill={sectorById[c.sector].hue} />
+            {/* inner group carries the hover "play" motion so the attribute transform stays intact */}
+            <g className="cs-art__bar" style={{ animationDelay: `${-i * 0.18}s` }}>
+              <rect x={x} y={300 - h} width="16" height={h} rx="2" fill={`url(#gb${u})`} />
+              <rect x={x} y={300 - h} width="16" height="2" fill={sectorById[c.sector].hue} />
+            </g>
           </g>
         );
       })}
@@ -60,7 +63,16 @@ export function SectorRingsArt({ className = "", ground = true }: { className?: 
           return (
             <g key={s.id}>
               <circle r={r} fill="none" stroke={ground ? "white" : "#2e21de"} strokeOpacity={ground ? 0.12 : 0.15} />
-              <circle r={r} fill="none" stroke={s.hue} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${len} ${C}`} />
+              <circle
+                r={r}
+                fill="none"
+                stroke={s.hue}
+                strokeWidth="9"
+                strokeLinecap="round"
+                strokeDasharray={`${len} ${C}`}
+                className="cs-art__ring"
+                style={{ animationDuration: `${10 + i * 3}s`, animationDirection: i % 2 ? "reverse" : "normal" }}
+              />
             </g>
           );
         })}

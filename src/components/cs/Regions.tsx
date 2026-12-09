@@ -111,7 +111,7 @@ export function Regions() {
   };
 
   return (
-    <section ref={root} className="cs-regions" data-theme="dark" aria-labelledby="regions-title">
+    <section ref={root} className="cs-regions" data-theme="light" aria-labelledby="regions-title">
       <div className="cs-regions__map" aria-hidden="true">
         <DotGlobe targets={zones} active={i} />
       </div>

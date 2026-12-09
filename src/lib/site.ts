@@ -17,6 +17,7 @@ export const site = {
 export const nav = {
   primary: [
     { label: "Portfolio", href: "/portfolio", menu: "portfolio" as const },
+    { label: "Companies", href: "/portfolio", menu: "companies" as const },
     { label: "Group", href: "/group", menu: "group" as const },
     { label: "Insights", href: "/insights" },
   ],

@@ -6,8 +6,8 @@ import { useGL } from "./useGL";
 import { useCountries, loadedCountries, makeProj, pathFor } from "../geo";
 
 /**
- * Reference ("exchanges", a three.js particle globe): land drawn as a dust of tiny white
- * particles of varied size and brightness (randomly scattered, no grid), no rim; the active
+ * Reference ("exchanges", a three.js particle globe): land drawn as a dust of tiny
+ * navy particles of varied size and brightness (randomly scattered, no grid), no rim; the active
  * region swells into a soft blue glow ("blob", cross-faded over .45s), the globe turning
  * to each region in turn. Land is sampled from world-atlas 110m.
  */
@@ -37,11 +37,11 @@ const frag = /* glsl */ `
     if (d > 0.5) discard;
     float core = smoothstep(0.5, 0.15, d);
     float glow = smoothstep(0.5, 0.0, d);
-    vec3 land = vec3(0.93, 0.95, 1.0);
-    vec3 hot = vec3(0.12, 0.3, 1.0);
+    vec3 land = vec3(0.16, 0.18, 0.42);
+    vec3 hot = vec3(0.18, 0.13, 0.87);
     float h = vHit * uMix;
     vec3 col = mix(land, hot, h);
-    float a = vFront * mix(0.75 * vTw * core, 0.16 * glow * glow + 0.05 * core, h);
+    float a = vFront * mix(0.7 * vTw * core, 0.3 * glow * glow + 0.12 * core, h);
     gl_FragColor = vec4(col, a);
     #include <colorspace_fragment>
   }
@@ -71,10 +71,10 @@ export function DotGlobe({ targets, active }: { targets: Target[]; active: numbe
       tilt.position.y = -8.5;
       scene.add(tilt);
 
-      // dark body (no rim: the reference globe is particles only)
+      // pale body on the light ground (no rim: the globe is particles only)
       const body = new THREE.Mesh(
         new THREE.SphereGeometry(R * 0.995, 64, 48),
-        new THREE.MeshBasicMaterial({ color: 0x07061c })
+        new THREE.MeshBasicMaterial({ color: 0xe6edfb })
       );
       spin.add(body);
 
@@ -141,7 +141,6 @@ export function DotGlobe({ targets, active }: { targets: Target[]; active: numbe
           fragmentShader: frag,
           transparent: true,
           depthWrite: false,
-          blending: THREE.AdditiveBlending,
           uniforms: {
             uTime: { value: 0 },
             uActive: { value: 0 },

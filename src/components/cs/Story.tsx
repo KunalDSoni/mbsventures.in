@@ -13,7 +13,7 @@ import { StoryFilm } from "./fx/StoryFilm";
  *    viewport top. Entering makes that scene active; its overlay opacity is
  *    1 − sin(progress·π) (the last scene clears for good past halfway), so scenes cross
  *    through a solid colour. The first scene's overlay is blueberry (#2e21de) until its
- *    halfway point, then midnight (#040313).
+ *    halfway point, then the light ground (#f7f9ff).
  *  - Headline: y 20→−20 with opacity on a bell ease (0→1→0), start "top+=100px bottom",
  *    end "top top". Supporting line: y −20→20 on the same bell, "top bottom" → "top center".
  */
@@ -49,7 +49,7 @@ export function Story() {
       let firstColor = "#2e21de";
       const paint = () => {
         ov.style.opacity = String(vals[active]);
-        ov.style.backgroundColor = active === 0 ? firstColor : "#040313";
+        ov.style.backgroundColor = active === 0 ? firstColor : "#f7f9ff";
       };
       paint();
 
@@ -67,7 +67,7 @@ export function Story() {
           onUpdate: ({ progress: S }) => {
             const T = Number(Math.sin(S * Math.PI).toFixed(2));
             vals[r] = r + 1 < n ? 1 - T : S > 0.5 ? 0 : 1 - T;
-            if (r === 0) firstColor = S > 0.5 ? "#040313" : "#2e21de";
+            if (r === 0) firstColor = S > 0.5 ? "#f7f9ff" : "#2e21de";
             if (r === active) {
               stageP.current = r + S;
               paint();

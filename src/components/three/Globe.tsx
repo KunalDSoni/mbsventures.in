@@ -113,8 +113,8 @@ function Dots() {
     () => ({
       uSize: { value: 2.1 },
       uPixelRatio: { value: Math.min(gl.getPixelRatio(), 2) },
-      uColor: { value: new THREE.Color("#7c82e8") },
-      uHot: { value: new THREE.Color("#ffffff") },
+      uColor: { value: new THREE.Color("#5a60c8") },
+      uHot: { value: new THREE.Color("#2b30d9") },
     }),
     [gl]
   );
@@ -138,8 +138,8 @@ const atmoVert = /* glsl */ `
 const atmoFrag = /* glsl */ `
   uniform vec3 uColor; varying vec3 vN;
   void main(){
-    float f = pow(0.72 - dot(vN, vec3(0.0,0.0,1.0)), 3.0);
-    gl_FragColor = vec4(uColor, 1.0) * f;
+    float f = pow(clamp(0.72 - dot(vN, vec3(0.0,0.0,1.0)), 0.0, 1.0), 3.0);
+    gl_FragColor = vec4(uColor, f);
     #include <colorspace_fragment>
   }
 `;
@@ -197,7 +197,7 @@ function Marker({ lat, lon, hot, active }: { lat: number; lon: number; hot: bool
     ring.current.scale.setScalar(base * (0.6 + k * 2.2));
     (ring.current.material as THREE.MeshBasicMaterial).opacity = (1 - k) * (active ? 1 : 0.7);
   });
-  const color = hot ? "#ff8a3d" : "#ffffff";
+  const color = hot ? "#ff8a3d" : "#2b30d9";
   return (
     <group position={p} quaternion={q}>
       <mesh>
@@ -263,13 +263,13 @@ function World({ active }: { active: MutableRefObject<number> }) {
   });
 
   const scale = size.width < 768 ? 0.86 : 1;
-  const atmoUniforms = useMemo(() => ({ uColor: { value: new THREE.Color("#4a52ff") } }), []);
+  const atmoUniforms = useMemo(() => ({ uColor: { value: new THREE.Color("#c9ccf6") } }), []);
 
   return (
     <group ref={g} scale={scale}>
       <mesh>
         <sphereGeometry args={[R * 0.985, 64, 64]} />
-        <meshBasicMaterial color="#070a24" transparent opacity={0.92} />
+        <meshBasicMaterial color="#e6e9f8" transparent opacity={0.95} />
       </mesh>
       <Dots />
       <mesh scale={1.18}>
@@ -278,7 +278,6 @@ function World({ active }: { active: MutableRefObject<number> }) {
           vertexShader={atmoVert}
           fragmentShader={atmoFrag}
           uniforms={atmoUniforms}
-          blending={THREE.AdditiveBlending}
           side={THREE.BackSide}
           transparent
           depthWrite={false}
