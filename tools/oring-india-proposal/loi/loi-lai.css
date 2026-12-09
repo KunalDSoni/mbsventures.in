@@ -1,0 +1,59 @@
+/* "Lai Rod Nam" skin for the LOI, matching the proposal design (tools/design):
+   ivory paper, gold double frame with kanok corners and a temple-eave band,
+   lacquer arch plaque on the cover, gold rules, Thai-numeral folios (set in each HTML's @page).
+   Loaded after loi.css; it only restyles, the wording lives in loi-en.html / loi-th.html. */
+:root{--navy:#2A1B1D;--ink:#4A3B3D;--muted:#74676A;--blue:#C21F2C;--blue-l:#EFA2A8;--tint:#FFFDF8;--tint-b:#EBC9CC;--line:#EFE3C8;
+  --gold:#B08A3E;--gold-l:#D9C08A;--deep:#A81F2B;--lacquer:#5A0E18}
+html{background:#FBF6EE}
+body{color:var(--ink)}
+
+/* Frame: gold outer line, pink inner line, kanok corners, temple-eave band */
+.frame{border:1.5px solid var(--gold)}
+.frame::after{inset:1.6mm;border:.6px solid var(--tint-b)}
+.frame::before{content:"";position:absolute;top:2.4mm;left:12mm;right:12mm;height:2.1mm;opacity:.45;
+  background:linear-gradient(135deg,var(--gold) 25%,transparent 25%) 0 0/3.2mm 2.1mm,linear-gradient(225deg,var(--gold) 25%,transparent 25%) 0 0/3.2mm 2.1mm}
+.frame i{width:11mm;height:11mm;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M3 3 C 22 3, 32 11, 33 26 C 28 18, 20 16, 14 20 C 18 12, 12 6, 3 3Z' fill='%23B08A3E'/%3E%3Cpath d='M3 3 C 3 22, 11 32, 26 33 C 18 28, 16 20, 20 14 C 12 18, 6 12, 3 3Z' fill='%23B08A3E' opacity='.7'/%3E%3Crect width='6' height='6' transform='rotate(45 3 3)' fill='%23C21F2C'/%3E%3C/svg%3E") center/contain no-repeat;transform:none}
+.frame i:nth-child(1){top:-.8mm;left:-.8mm}
+.frame i:nth-child(2){top:-.8mm;right:-.8mm;left:auto;transform:scaleX(-1)}
+.frame i:nth-child(3){bottom:-.8mm;left:-.8mm;top:auto;transform:scaleY(-1)}
+.frame i:nth-child(4){bottom:-.8mm;right:-.8mm;top:auto;left:auto;transform:scale(-1,-1)}
+
+/* Cover: lacquer arch plaque holding the lotus and title */
+.cover{padding-top:11mm}
+.plaque{position:relative;width:132mm;margin:0 auto;padding:13mm 12mm 10mm;background:var(--lacquer);border-radius:66mm 66mm 0 0;color:#F1E2CB}
+.plaque::after{content:"";position:absolute;inset:1.6mm;border:.6px solid rgba(233,201,121,.6);border-radius:64.4mm 64.4mm 0 0;pointer-events:none}
+.plaque .lotus{margin:4mm auto 0}
+.plaque .lotus path:nth-child(1),.plaque .lotus path:nth-child(2){fill:#8F6A27}
+.plaque .lotus path:nth-child(3),.plaque .lotus path:nth-child(4){fill:#C9A24D}
+.plaque .lotus path:nth-child(5){fill:#F1D58A}
+.plaque .lotus path:nth-child(6){stroke:#C9A24D}
+.plaque h1,html[lang=th] .plaque h1{color:#FFF8EC}
+.plaque .sub,html[lang=th] .plaque .sub{color:#F1E2CB}
+.plaque .sub b{color:#E9C979}
+.seals{margin-top:8mm}
+.seals circle:nth-of-type(1){stroke:var(--gold);stroke-width:1.2}
+.seals circle:nth-of-type(2){stroke:var(--gold-l);stroke-dasharray:1.5 3.5}
+.seals text:nth-of-type(1){fill:var(--deep)}
+.seals text:last-of-type{fill:#8A6A2A}
+.seals .amp,.parties .amp{color:var(--gold)}
+.divider{margin-top:9mm}
+.divider::before,.divider::after{border-top-color:var(--gold)}
+.divider .cap{color:var(--deep)}
+.terms i{color:var(--blue)}
+
+/* Body */
+h2::before,h2::after{border-top-color:var(--gold)}
+h2 .no{color:var(--blue)}
+.party .cap,.yr .cap,.resp .hd .cap,.sig .who,.step .t{color:var(--deep)}
+.resp .hd{border-bottom:1.5px solid var(--blue)}
+.resp li::before{background:var(--gold)}
+.fees{border-top:1.5px solid var(--navy);border-bottom:1.5px solid var(--navy)}
+.fee .ld{border-bottom-color:#D9A0A5}
+.fee.hi .amt{color:var(--deep)}
+.steps::before{border-top-color:#D9A0A5}
+.step .dot{background:#FFFDF8}
+.step:first-child .dot{background:var(--blue);box-shadow:0 0 0 1mm #FBF6EE,0 0 0 1.3mm var(--gold)}
+.split .b{background:var(--tint-b)}
+.bind{border:1.5px solid var(--gold);outline-color:var(--tint-b);background:#FFFDF8}
+.bind .bh b{color:var(--deep)}
+.sig .seal{border-color:var(--gold)}
