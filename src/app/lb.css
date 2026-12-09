@@ -1622,6 +1622,8 @@ html[data-header="hidden"] .lb-bar {
   position: relative;
   overflow: hidden;
   background: var(--lb-paper);
+  /* Same gap as .sq-section, so it doesn't butt against the story cards above. */
+  margin-top: clamp(64px, 8vw, 128px);
 }
 .lb-grow.has-dot,
 .lb-grow.has-dot * {
