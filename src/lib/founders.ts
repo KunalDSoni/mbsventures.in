@@ -6,6 +6,8 @@ export type Founder = {
   focus: string[];
   bio: string[];
   initials: string;
+  /** Headshot in /public/founders. */
+  photo: string;
   tone: "green" | "black" | "blue" | "red";
 };
 
@@ -20,6 +22,7 @@ export const founders: Founder[] = [
       "Under his leadership, Modern Group has become a major force in the corporate services industry. His expertise in backend operations management ensures a robust foundation for the new entity.",
     ],
     initials: "HS",
+    photo: "/founders/hemendrasinh-solanki.jpg",
     tone: "black",
   },
   {
@@ -32,6 +35,7 @@ export const founders: Founder[] = [
       "Expert in cost management (P&L), strategic visioning, innovation, and financial analysis. Mentors IoT startups at the Technology Innovation Hub (TIH) of IIT Bombay and acts as a brand strategist for fintech startups, guiding growth strategies, go-to-market initiatives, and fundraising.",
     ],
     initials: "MA",
+    photo: "/founders/mahesh-ahuja.jpg",
     tone: "green",
   },
 ];

@@ -972,18 +972,34 @@ html[data-header="hidden"] .lb-bar {
 .fd-media {
   padding: 0;
 }
-.fd-art {
+.fd-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  filter: grayscale(1) contrast(1.04);
+  transition:
+    filter 0.9s var(--sq-ease),
+    transform 1.4s var(--sq-ease);
+}
+.fd-card:hover .fd-photo,
+.fd[data-open="true"] .fd-photo {
+  filter: grayscale(0);
+}
+.fd-accent {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
-.fd-initials {
-  font-family: var(--font-lb);
-  font-size: 170px;
-  font-weight: 500;
-  letter-spacing: -0.06em;
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.55);
-  stroke-width: 1.2;
+.fd-media::after {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 38%, transparent 60%);
+  opacity: 1;
+}
+.fd-card .sq-card__top {
+  color: var(--lb-black);
 }
 .fd-name {
   font-family: var(--font-lb);

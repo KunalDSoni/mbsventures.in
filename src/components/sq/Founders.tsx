@@ -4,15 +4,18 @@ import { useState } from "react";
 import { founders, type Founder } from "@/lib/founders";
 import { cssVars } from "./ui";
 
+const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+/** Headshot with a small shape accent in the group palette. */
 function Portrait({ f }: { f: Founder }) {
   return (
-    <svg viewBox="0 0 400 400" className="fd-art" aria-hidden="true" focusable="false">
-      <circle cx="292" cy="118" r="78" className="lb-s lb-s--grow" style={cssVars({ "--o": 1 })} fill={f.tone === "black" ? "#e03c39" : "#cbc1b4"} />
-      <path d="M0 400 A200 200 0 0 1 400 400 Z" className="lb-s lb-s--up" style={cssVars({ "--o": 2 })} fill={f.tone === "black" ? "#0504aa" : "#000"} opacity=".9" />
-      <text x="34" y="214" className="fd-initials">
-        {f.initials}
-      </text>
-    </svg>
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- static export, images are unoptimized */}
+      <img src={`${base}${f.photo}`} alt="" className="fd-photo" loading="lazy" decoding="async" />
+      <svg viewBox="0 0 400 400" className="fd-accent" aria-hidden="true" focusable="false">
+        <circle cx="352" cy="78" r="30" className="lb-s lb-s--grow" style={cssVars({ "--o": 2 })} fill={f.tone === "black" ? "#e03c39" : "#0504aa"} />
+      </svg>
+    </>
   );
 }
 
