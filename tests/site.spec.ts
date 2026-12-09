@@ -113,6 +113,21 @@ test("no broken internal links", async ({ page, request }) => {
   for (const id of ["who", "sectors"]) await expect(page.locator(`#${id}`)).toHaveCount(1);
 });
 
+test("page headings read as whole words for screen readers", async ({ page }) => {
+  const names: Record<string, string> = {
+    "/": "We build the lasting companies that keep business moving.",
+    "/portfolio": "Our Portfolio",
+    "/group": "Our Story",
+    "/founders": "Our founders",
+    "/insights": "The Chronicle",
+    "/contact": "Get in touch",
+  };
+  for (const [route, name] of Object.entries(names)) {
+    await page.goto(route);
+    await expect(page.getByRole("heading", { level: 1 }), route).toHaveAccessibleName(name);
+  }
+});
+
 test("404 page", async ({ page }) => {
   const r = await page.goto("/does-not-exist");
   expect(r?.status()).toBe(404);
@@ -128,7 +143,7 @@ test.describe("navigation", () => {
     const header = page.locator("header");
     await header.getByRole("link", { name: "Our story" }).click();
     await expect(page).toHaveURL(/\/group$/);
-    await expect(page.locator("h1:visible")).toContainText("Our Story");
+    await expect(page.getByRole("heading", { level: 1, name: "Our Story" })).toBeVisible();
     await expect(header.getByRole("link", { name: "Our story" })).toHaveAttribute("aria-current", "page");
   });
 
@@ -147,7 +162,7 @@ test.describe("navigation", () => {
     await burger.click();
     await page.locator("#sq-menu").getByRole("link", { name: /Chronicle/ }).click();
     await expect(page).toHaveURL(/\/insights$/);
-    await expect(page.locator("h1:visible")).toContainText("The Chronicle");
+    await expect(page.getByRole("heading", { level: 1, name: "The Chronicle" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
   });
 

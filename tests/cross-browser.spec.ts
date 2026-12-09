@@ -29,6 +29,6 @@ test.describe("cross-browser smoke", () => {
     await page.waitForLoadState("networkidle");
     await page.locator("header").getByRole("link", { name: "Chronicle", exact: true }).click();
     await expect(page).toHaveURL(/\/insights$/);
-    await expect(page.locator("h1:visible")).toContainText("The Chronicle");
+    await expect(page.getByRole("heading", { level: 1, name: "The Chronicle" })).toBeVisible();
   });
 });
