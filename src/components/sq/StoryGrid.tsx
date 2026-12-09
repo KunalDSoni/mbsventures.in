@@ -13,10 +13,21 @@ export type Story = {
 };
 
 /** Framed square story cards in a hairline grid. */
-export function StoryGrid({ stories, cols = 2, headingLevel = 3 }: { stories: Story[]; cols?: 2 | 3; headingLevel?: 2 | 3 }) {
+export function StoryGrid({
+  stories,
+  cols = 3,
+  wide = false,
+  headingLevel = 3,
+}: {
+  stories: Story[];
+  cols?: 2 | 3;
+  /** Short, wide cards (used for the closing links). */
+  wide?: boolean;
+  headingLevel?: 2 | 3;
+}) {
   const H = headingLevel === 2 ? "h2" : "h3";
   return (
-    <ul className={`sq-grid${cols === 3 ? " sq-grid--3" : ""}`}>
+    <ul className={`sq-grid${cols === 3 ? " sq-grid--3" : ""}${wide ? " sq-grid--wide" : ""}`}>
       {stories.map((s, i) => (
         <li key={s.title} className="sq-cell" data-sq-reveal style={cssVars({ "--d": i % cols })}>
           <TLink href={s.href} className={`sq-card sq-card--${s.tone}`}>
@@ -65,7 +76,7 @@ export const endCards: Story[] = [
 export function EndCards() {
   return (
     <section className="sq-wrap sq-section" aria-label="Next steps">
-      <StoryGrid stories={endCards} />
+      <StoryGrid stories={endCards} cols={2} wide />
     </section>
   );
 }

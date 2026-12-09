@@ -6,7 +6,7 @@ import { companies, sectors, sectorById, type SectorId } from "@/lib/data";
 type Sort = "newest" | "oldest" | "az";
 const sortLabel: Record<Sort, string> = { newest: "Newest first", oldest: "Oldest first", az: "A – Z" };
 const tones = ["black", "red", "blue"] as const;
-const PAGE = 9;
+const PAGE = 8;
 
 function useDismiss(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);

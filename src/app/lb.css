@@ -1295,3 +1295,118 @@ html[data-header="hidden"] .lb-bar {
 .sq-bars__legend b {
   color: rgba(0, 0, 0, 0.5);
 }
+
+/* ── Quieter grids ────────────────────────────────────────── */
+.sq-grid {
+  border-color: transparent;
+  gap: clamp(12px, 1.4vw, 20px);
+  border: 0;
+}
+.sq-cell {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.sq-card {
+  aspect-ratio: 4 / 3;
+  padding: clamp(16px, 1.4vw, 22px);
+}
+.sq-card__media {
+  padding: 10% 22% 24%;
+}
+.sq-chip,
+.sq-card__cta {
+  font-size: 12px;
+}
+.sq-chip i {
+  width: 8px;
+  height: 8px;
+}
+.sq-card__title,
+.sq-grid--3 .sq-card__title {
+  font-size: clamp(19px, 1.45vw, 24px);
+  line-height: 1.15;
+  max-width: 20ch;
+}
+.sq-card__by {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.sq-grid--wide .sq-card {
+  aspect-ratio: 16 / 7;
+}
+.sq-grid--wide .sq-card__media {
+  padding: 8% 8% 8% 52%;
+}
+.sq-grid--wide .sq-card__title {
+  font-size: clamp(22px, 1.8vw, 30px);
+}
+@media (max-width: 767.98px) {
+  .sq-card,
+  .sq-grid--wide .sq-card {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Founders: two modest portrait cards */
+.fd-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 980px;
+  gap: clamp(16px, 2.4vw, 36px);
+}
+.fd-card {
+  aspect-ratio: 4 / 5;
+}
+.fd-name {
+  font-size: clamp(26px, 2.4vw, 38px);
+  line-height: 1;
+  max-width: 12ch;
+}
+.fd-role {
+  font-size: 11px;
+  margin-top: 10px;
+}
+.fd-bio {
+  font-size: 15px;
+  padding-inline: 0;
+}
+@media (max-width: 599.98px) {
+  .fd-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Company tiles: denser, smaller */
+.lb-tiles__grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.lb-tile {
+  aspect-ratio: 4 / 3;
+  padding: 18px;
+}
+.lb-tile__logo {
+  font-size: clamp(18px, 1.5vw, 24px);
+}
+.lb-tile__meta {
+  left: 18px;
+  bottom: 14px;
+  font-size: 12px;
+}
+.lb-tile__over {
+  padding: 18px;
+  font-size: 14px;
+}
+.lb-tile__over-name {
+  font-size: 18px;
+}
+@media (max-width: 1023.98px) {
+  .lb-tiles__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 599.98px) {
+  .lb-tiles__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

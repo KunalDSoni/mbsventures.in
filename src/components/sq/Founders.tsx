@@ -32,7 +32,7 @@ export function Founders({ withFilter = true }: { withFilter?: boolean }) {
         </div>
       )}
       {view === "spotlight" ? (
-        <ul className="sq-grid">
+        <ul className="sq-grid fd-grid">
           {founders.map((f, i) => (
             <li key={f.slug} className="sq-cell" data-sq-reveal style={cssVars({ "--d": i })}>
               <Card f={f} />
