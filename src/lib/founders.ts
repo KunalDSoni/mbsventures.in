@@ -23,7 +23,7 @@ export const founders: Founder[] = [
     ],
     initials: "HS",
     photo: "/founders/hemendrasinh-solanki.jpg",
-    tone: "black",
+    tone: "blue",
   },
   {
     slug: "mahesh-ahuja",
