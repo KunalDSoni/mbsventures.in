@@ -50,6 +50,8 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
     const tick = (t: number) => l.raf(t * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
+    // Lenis only exists in the browser, so it is created here and handed to context consumers.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLenis(l);
     return () => {
       gsap.ticker.remove(tick);

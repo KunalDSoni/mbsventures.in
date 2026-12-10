@@ -1,29 +1,3 @@
-/* ──────────────────────────────────────────────────────────────
-   Bauhaus layer: warm grey paper, cobalt / signal red / stone /
-   black, oversized grotesk type, geometric compositions, ruled
-   accordions, black figure rows and coloured company tiles.
-   Mixed on top of the editorial (sq) theme.
-   ────────────────────────────────────────────────────────────── */
-
-:root {
-  --lb-paper: #f0ede8;
-  --lb-black: #000;
-  --lb-red: #e03c39;
-  /* Deeper red for small text on paper and behind white text (WCAG AA 4.5:1). */
-  --lb-red-ink: #c0302d;
-  --lb-blue: #0504aa;
-  --lb-stone: #cbc1b4;
-  --font-lb: var(--font-lb-face), var(--font-sans);
-
-  /* Re-tone the editorial layer to the shared palette. */
-  --sq-paper: var(--lb-paper);
-  --sq-blue: var(--lb-blue);
-  --sq-clay: var(--lb-red);
-  --sq-sand: var(--lb-stone);
-  --sq-navy: #000;
-  --sq-sky: var(--lb-stone);
-  --sq-line: rgba(0, 0, 0, 0.2);
-}
 
 /* ── Type ─────────────────────────────────────────────────── */
 .lb-display {
@@ -898,17 +872,6 @@ html[data-header="hidden"] .lb-bar {
 }
 
 /* Framed stone panel (footprint) */
-.lb-panel {
-  background: var(--lb-stone);
-  border: 1px solid var(--lb-black);
-  padding: clamp(24px, 3vw, 48px);
-}
-.lb-panel .sq-regions {
-  border-top-color: var(--lb-black);
-}
-.lb-panel .sq-region {
-  border-bottom-color: rgba(0, 0, 0, 0.18);
-}
 
 /* Footer gets the big "get in touch" line */
 .lb-touch {
@@ -1396,19 +1359,6 @@ html[data-header="hidden"] .lb-bar {
   justify-content: space-between;
   padding: clamp(24px, 3vw, 48px) clamp(24px, 4.4vw, 80px);
   pointer-events: none;
-}
-.st-card__icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--lb-blue);
-  color: #fff;
-}
-.st-card__icon svg {
-  width: 26px;
-  height: 26px;
 }
 .st-card__copy {
   max-width: min(520px, 48%);

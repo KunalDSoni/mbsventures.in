@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useRef, type ReactNode, type MouseEvent } from "react";
 import { gsap } from "@/lib/gsap";
 import { TLink } from "./TLink";
@@ -98,17 +98,6 @@ export function PillButton({
           {inner}
         </button>
       )}
-    </span>
-  );
-}
-
-/** Round "+" affordance used on large media panels. */
-export function PlusDisc({ className = "" }: { className?: string }) {
-  return (
-    <span
-      className={`grid h-11 w-11 place-items-center rounded-full bg-ultra text-white transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:rotate-90 ${className}`}
-    >
-      <Plus className="h-5 w-5" strokeWidth={1.75} />
     </span>
   );
 }
