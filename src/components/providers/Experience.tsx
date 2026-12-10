@@ -137,7 +137,8 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
           duration: 0.25,
           ease: "power4.out",
           onComplete: () => {
-            router.push(url.pathname + url.search, { scroll: false });
+            // Keep the hash so the new page can react to it (e.g. open the linked accordion row).
+            router.push(url.pathname + url.search + url.hash, { scroll: false });
             // Enter once the new route is live: 250ms after mount, fade in (.25s, delay .3s).
             const t0 = performance.now();
             const wait = () => {

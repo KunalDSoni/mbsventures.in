@@ -36,7 +36,7 @@ export default function PortfolioPage() {
         <h2 id="sectors-title" className="lb-h2 lb-head" data-sq-reveal>
           Our sectors
         </h2>
-        <SectorAccordion />
+        <SectorAccordion anchors />
       </section>
       <section id="index" className="sq-wrap lb-section" aria-labelledby="companies-title">
         <h2 id="companies-title" className="lb-h2 lb-head" data-sq-reveal>
