@@ -13,7 +13,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.resolve(here, '../../public/oring-india-proposal');
 const dir = path.join(here, 'design');
 const assets = JSON.parse(fs.readFileSync(path.join(dir, 'assets.json'), 'utf8'));
-const order = ['Main', 'P02-Letter', 'P03-Partner', 'P04-Group', 'P05-Opportunity', 'P06-Model', 'P07-Stores',
+const order = ['Main', 'P01b-Figures', 'P02-Letter', 'P03-Partner', 'P04-Group', 'P05-Opportunity', 'P06-Model', 'P07-Stores',
   'P08-Formats', 'P09-Economics', 'P10-Academy', 'P11-Batches', 'P12-Thailand', 'P13-Terms', 'P14-Next'];
 
 const blob = h => h.replace(/\/_blob\/([0-9a-f]+)/g, (m, id) => {
