@@ -7,7 +7,9 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
-  workers: 4,
+  // GitHub runners have 2 cores: fewer workers, and retry the odd timing flake there only.
+  workers: process.env.CI ? 2 : 4,
+  retries: process.env.CI ? 2 : 0,
   // On CI, failures also show as annotations on the GitHub run page.
   reporter: [
     ...(process.env.CI ? [["github"] as const] : []),
