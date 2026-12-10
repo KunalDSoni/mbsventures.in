@@ -8,7 +8,12 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   fullyParallel: true,
   workers: 4,
-  reporter: [["list"], ["html", { open: "never", outputFolder: "tests/report" }]],
+  // On CI, failures also show as annotations on the GitHub run page.
+  reporter: [
+    ...(process.env.CI ? [["github"] as const] : []),
+    ["list"],
+    ["html", { open: "never", outputFolder: "tests/report" }],
+  ],
   outputDir: "tests/results",
   use: {
     baseURL: `http://localhost:${PORT}`,
