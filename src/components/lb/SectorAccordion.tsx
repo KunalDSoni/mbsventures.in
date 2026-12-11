@@ -1,4 +1,5 @@
 import { sectors, companiesInSector } from "@/lib/data";
+import { CompanyList } from "./CompanyList";
 import { Accordion } from "./Accordion";
 
 /**
@@ -18,14 +19,7 @@ export function SectorAccordion({ initial = null, anchors = false }: { initial?:
           body: (
             <>
               <p>{s.summary}</p>
-              <ul>
-                {list.map((c) => (
-                  <li key={c.slug}>
-                    <span>{c.short}</span>
-                    <span>{c.year}</span>
-                  </li>
-                ))}
-              </ul>
+              <CompanyList companies={list} />
             </>
           ),
         };

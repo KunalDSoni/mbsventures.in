@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { companies, sectors, sectorById, type SectorId } from "@/lib/data";
+import { companies, sectors, sectorById, siteHost, type SectorId } from "@/lib/data";
 import { TLink } from "@/components/ui/TLink";
 import { Arrow, cssVars } from "./ui";
 
@@ -69,7 +69,10 @@ export function CompanyIndex() {
                   aria-controls={`co-${c.slug}`}
                   onClick={() => setOpen(isOpen ? null : c.slug)}
                 >
-                  <span className="sq-row__name">{c.short}</span>
+                  <span className="sq-row__name">
+                    {c.short}
+                    {c.acquired && <span className="sq-mono sq-row__tag">Acquired</span>}
+                  </span>
                   <span className="sq-row__cell">{c.business}</span>
                   <span className="sq-row__cell">{c.regions}</span>
                   <span className="sq-row__year">{c.year}</span>
@@ -91,6 +94,12 @@ export function CompanyIndex() {
                           <dt className="sq-mono">Incorporated</dt>
                           <dd>{c.year}</dd>
                         </div>
+                        {c.acquired && (
+                          <div>
+                            <dt className="sq-mono">Joined the group</dt>
+                            <dd>By acquisition</dd>
+                          </div>
+                        )}
                         <div>
                           <dt className="sq-mono">Business</dt>
                           <dd>{c.business}</dd>
@@ -99,6 +108,16 @@ export function CompanyIndex() {
                           <dt className="sq-mono">Area of operations</dt>
                           <dd>{c.regions}</dd>
                         </div>
+                        {c.website && (
+                          <div>
+                            <dt className="sq-mono">Website</dt>
+                            <dd>
+                              <a className="sq-row__link" href={c.website} target="_blank" rel="noopener noreferrer">
+                                {siteHost(c.website)} ↗
+                              </a>
+                            </dd>
+                          </div>
+                        )}
                       </dl>
                       <TLink href="/contact" className="sq-mono sq-arrowlink">
                         <span>Enquire</span>

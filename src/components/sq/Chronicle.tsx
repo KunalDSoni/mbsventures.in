@@ -12,6 +12,7 @@ function Entry({ c, withYear, i }: { c: Company; withYear: boolean; i: number })
           <span>{c.short} incorporated</span>
         </span>
         <span className="sq-li__meta">
+          {c.acquired && "Acquired · "}
           {c.business} · {c.regions}
         </span>
         <Arrow className="sq-li__arrow" diagonal />

@@ -62,15 +62,17 @@
   display: none;
 }
 .sq-logo {
-  font-family: var(--font-lb);
-  font-size: 24px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  /* Same Newsreader serif as the big footer wordmark. */
+  font-family: var(--font-serif);
+  font-size: 38px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1;
   text-transform: none;
 }
 .sq-logo svg {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
 }
 @media (min-width: 900px) {
   .sq-menu {
@@ -94,11 +96,11 @@
     display: none;
   }
   .sq-logo {
-    font-size: 19px;
+    font-size: 28px;
   }
   .sq-logo svg {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
   }
 }
 
@@ -145,6 +147,40 @@
   .js .is-in .lb-s {
     transform: none;
     opacity: 1;
+  }
+  /* Ball falls in from above the frame and bounces to rest. */
+  .js .lb-s--drop {
+    transform: translateY(-180%);
+    transition: none;
+  }
+  .js .is-in .lb-s--drop {
+    animation: lb-drop 1.5s both;
+    animation-delay: calc(var(--o, 0) * 140ms + 250ms);
+  }
+}
+@keyframes lb-drop {
+  0% {
+    transform: translateY(-180%);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  50% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  68% {
+    transform: translateY(-16%);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  82% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  91% {
+    transform: translateY(-4%);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  100% {
+    transform: translateY(0);
   }
 }
 
@@ -322,18 +358,136 @@
   font-size: 17px;
   line-height: 1.6;
 }
-.lb-acc__body ul li {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 10px 0;
+/* ── Company rows ─────────────────────────────────────────
+   Quiet at rest. On hover: the other rows recede, the name rolls up into the
+   wordmark's Newsreader serif, the rule darkens, and the year gives way to an
+   arrow. Rows with a website open it in a new tab. */
+.lb-co {
   border-bottom: 1px solid rgba(0, 0, 0, 0.12);
   font-size: 16px;
+  transition: opacity 0.45s var(--sq-ease), border-color 0.45s;
 }
-.lb-acc__body ul li span:last-child {
-  color: rgba(0, 0, 0, 0.55);
+.lb-co__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  color: inherit;
+  text-decoration: none;
+}
+.lb-co__name em,
+.lb-co__year {
+  font-style: normal;
+  color: rgba(0, 0, 0, 0.5);
+}
+.lb-co__year {
   font-family: var(--font-mono);
   font-size: 13px;
+}
+
+/* The name: sans on top, serif waiting below; hover rolls one into the other. */
+.lb-co__link .lb-co__name {
+  display: grid;
+  overflow: hidden;
+  line-height: 1.5;
+}
+.lb-co__sans,
+.lb-co__serif {
+  grid-area: 1 / 1;
+  transition: transform 0.6s var(--sq-ease), opacity 0.4s;
+}
+.lb-co__serif {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  align-self: center;
+  transform: translateY(100%);
+  opacity: 0;
+}
+.lb-co__serif em {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+/* Name + site address sit together; the address unfolds on hover. */
+.lb-co__head {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.lb-co__go {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition: grid-template-columns 0.5s var(--sq-ease), opacity 0.3s, margin 0.5s var(--sq-ease);
+}
+.lb-co__go > span {
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sq-green);
+}
+.lb-co__go b {
+  display: inline-block;
+  font-weight: 600;
+  font-size: 1.2em;
+  line-height: 1;
+  transition: transform 0.5s var(--sq-ease);
+}
+
+/* Hover / keyboard focus */
+.lb-cos:has(.lb-co__link:is(:hover, :focus-visible)) .lb-co:not(:has(:hover, :focus-visible)) {
+  opacity: 0.32;
+}
+.lb-co:has(.lb-co__link:is(:hover, :focus-visible)) {
+  border-color: #000;
+}
+.lb-co__link:is(:hover, :focus-visible) .lb-co__sans {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+.lb-co__link:is(:hover, :focus-visible) .lb-co__serif {
+  transform: none;
+  opacity: 1;
+}
+.lb-co__link:is(:hover, :focus-visible) .lb-co__go {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  margin-left: 14px;
+}
+.lb-co__link:is(:hover, :focus-visible) .lb-co__year {
+  color: #000;
+}
+.lb-co__link:active .lb-co__go b {
+  transform: translate(3px, -3px);
+}
+.lb-co__link:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 4px;
+}
+
+/* Touch screens: no hover, so show a small ↗ after the name from the start. */
+@media (hover: none) {
+  .lb-co__go {
+    grid-template-columns: 1fr;
+    opacity: 1;
+    margin-left: 8px;
+  }
+  .lb-co__go > span {
+    font-size: 0;
+  }
+  .lb-co__go b {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-co,
+  .lb-co__row * {
+    transition: none !important;
+  }
 }
 @media (max-width: 767.98px) {
   .lb-acc__btn {
@@ -1699,5 +1853,211 @@ html[data-header="hidden"] .lb-bar {
 @media (max-width: 63.9375em) {
   .lb-grow__bg path[fill="var(--g-black)"].is-shown {
     fill: var(--g-white) !important;
+  }
+}
+
+/* Real company logo on a white label inside the coloured tile */
+.lb-tile:has(.lb-tile__logo--img) {
+  place-items: start center;
+  padding-top: clamp(14px, 6%, 32px);
+}
+.lb-tile__logo--img {
+  display: grid;
+  place-items: center;
+  width: min(66%, 280px);
+  aspect-ratio: 2.3 / 1;
+  max-width: none;
+  padding: clamp(8px, 5%, 18px) clamp(10px, 6%, 22px);
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.6);
+  transform: rotate(-2.5deg);
+}
+.lb-tile:nth-child(even) .lb-tile__logo--img {
+  transform: rotate(2deg);
+}
+.lb-tile__logo--img {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.lb-tile__logo--img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.lb-tile:hover .lb-tile__logo--img {
+  transform: rotate(0) scale(0.9);
+}
+.lb-tile:focus-within .lb-tile__over {
+  clip-path: circle(150% at 100% 100%);
+}
+.lb-tile__site {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 14px;
+  text-decoration: none;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.lb-tile__site:hover,
+.lb-tile__site:focus-visible {
+  background: #fff;
+  color: var(--bg);
+}
+
+/* ── Portfolio logo wall (option B) ───────────────────────────
+   Hairline grid on paper. Logos sit greyed back at equal visual
+   weight; a tile that links out lights up on hover/focus: white
+   ground, full-colour logo, green rule and arrow. */
+.lb-wall {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid rgba(11, 11, 11, 0.14);
+  border-left: 1px solid rgba(11, 11, 11, 0.14);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lb-wall__cell {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-right: 1px solid rgba(11, 11, 11, 0.14);
+  border-bottom: 1px solid rgba(11, 11, 11, 0.14);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lb-wall__cell {
+    animation: lb-tile 0.9s var(--sq-ease) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+}
+.lb-wall__link {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px;
+  /* Own ground: the entry animation isolates each tile, so logos multiply against this, not the page */
+  background: var(--lb-paper);
+  color: var(--lb-black);
+  text-decoration: none;
+  transition: background-color 0.35s var(--sq-ease);
+}
+a.lb-wall__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--sq-green);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--sq-ease);
+}
+.lb-wall__mark {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.lb-wall__mark img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.lb-wall__mark img,
+.lb-wall__word {
+  /* brightness/contrast pushes the off-white backgrounds baked into JPG/PNG logos to pure white, so multiply removes them */
+  filter: grayscale(1) brightness(1.08) contrast(1.15);
+  opacity: 0.62;
+  transition:
+    filter 0.4s,
+    opacity 0.4s,
+    transform 0.5s var(--sq-ease);
+}
+.lb-wall__word {
+  font-family: var(--font-lb);
+  font-size: clamp(20px, 1.9vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.lb-wall__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13px;
+  color: rgba(11, 11, 11, 0.6);
+  transition: color 0.3s;
+}
+.lb-wall__year {
+  font-variant-numeric: tabular-nums;
+}
+.lb-wall__go {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: var(--sq-green);
+  opacity: 0;
+  transform: translate(-6px, 6px);
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--sq-ease);
+}
+a.lb-wall__link:hover,
+a.lb-wall__link:focus-visible {
+  background: #fff;
+}
+a.lb-wall__link:focus-visible {
+  outline: 2px solid var(--sq-green);
+  outline-offset: -2px;
+}
+a.lb-wall__link:hover::after,
+a.lb-wall__link:focus-visible::after {
+  transform: scaleX(1);
+}
+a.lb-wall__link:hover .lb-wall__mark img,
+a.lb-wall__link:hover .lb-wall__word,
+a.lb-wall__link:focus-visible .lb-wall__mark img,
+a.lb-wall__link:focus-visible .lb-wall__word {
+  filter: brightness(1.04) contrast(1.06);
+  opacity: 1;
+  transform: scale(1.04);
+}
+a.lb-wall__link:hover .lb-wall__meta,
+a.lb-wall__link:focus-visible .lb-wall__meta {
+  color: var(--sq-green);
+}
+a.lb-wall__link:hover .lb-wall__go,
+a.lb-wall__link:focus-visible .lb-wall__go {
+  opacity: 1;
+  transform: none;
+}
+@media (max-width: 1023.98px) {
+  .lb-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 599.98px) {
+  .lb-wall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lb-wall__cell {
+    aspect-ratio: 2 / 1;
+  }
+}
+@media (hover: none) {
+  /* No hover on touch: show logos in colour so the wall isn't permanently grey. */
+  .lb-wall__mark img,
+  .lb-wall__word {
+    filter: brightness(1.06) contrast(1.1);
+    opacity: 1;
   }
 }

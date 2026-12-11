@@ -6,6 +6,7 @@ import { StatsLoop } from "@/components/cs/StatsLoop";
 import { Founders } from "@/components/sq/Founders";
 import { CompanyIndex } from "@/components/sq/CompanyIndex";
 import { LatestList } from "@/components/sq/Chronicle";
+import { LogoWall } from "@/components/sq/LogoWall";
 import { Promo } from "@/components/lb/Promo";
 import { SectorAccordion } from "@/components/lb/SectorAccordion";
 import { GrowBand } from "@/components/lb/GrowBand";
@@ -108,6 +109,14 @@ export default function Home() {
           </h2>
           <SectorAccordion initial={0} />
         </div>
+      </section>
+
+      <section className="sq-wrap sq-section" aria-labelledby="brands-title">
+        <SectionHead label="Our brands" link={{ href: "/portfolio#index", text: "All companies" }} />
+        <h2 id="brands-title" className="sq-h2" style={{ maxWidth: "24ch", marginBottom: 40 }} data-sq-reveal>
+          The names our customers know.
+        </h2>
+        <LogoWall />
       </section>
 
       <section className="sq-wrap sq-section" aria-labelledby="companies-title">

@@ -22,6 +22,12 @@ export type Company = {
   year: number;
   sector: SectorId;
   international?: boolean;
+  /** Brought into the group by acquisition rather than incorporated by it. `year` stays the incorporation year. */
+  acquired?: boolean;
+  /** Public website, as supplied by MBS Ventures. */
+  website?: string;
+  /** Logo taken from the company's own website, served from /public. */
+  logo?: string;
 };
 
 export type Sector = {
@@ -81,6 +87,8 @@ export const companies: Company[] = [
     regions: "Pan India",
     year: 2004,
     sector: "business",
+    website: "https://mbsindia.net/",
+    logo: "/logos/mbs.png",
   },
   {
     slug: "brittman-india",
@@ -90,6 +98,8 @@ export const companies: Company[] = [
     regions: "Gujarat, Madhya Pradesh, Rajasthan",
     year: 2011,
     sector: "business",
+    website: "http://www.brittman.com/",
+    logo: "/logos/brittman.png",
   },
   {
     slug: "mbs-india",
@@ -99,6 +109,8 @@ export const companies: Company[] = [
     regions: "Pan India",
     year: 2017,
     sector: "business",
+    website: "https://mbsindia.net/",
+    logo: "/logos/mbs.png",
   },
   {
     slug: "capitalplus-finsales",
@@ -108,6 +120,8 @@ export const companies: Company[] = [
     regions: "Pan India",
     year: 2017,
     sector: "finance",
+    website: "http://capitalplusonline.in/",
+    logo: "/logos/capitalplus.png",
   },
   {
     slug: "finwave-forex",
@@ -117,6 +131,8 @@ export const companies: Company[] = [
     regions: "Ahmedabad, Gujarat",
     year: 2014,
     sector: "finance",
+    website: "http://finwaveforex.com/",
+    logo: "/logos/finwave.png",
   },
   {
     slug: "moderns-milk-and-agro",
@@ -126,6 +142,8 @@ export const companies: Company[] = [
     regions: "Bhadohi, Uttar Pradesh",
     year: 2017,
     sector: "food",
+    website: "http://modernsmilk.com/",
+    logo: "/logos/moderns-milk.png",
   },
   {
     slug: "rapid-loan-india",
@@ -135,6 +153,9 @@ export const companies: Company[] = [
     regions: "Southern India",
     year: 2017,
     sector: "finance",
+    acquired: true,
+    website: "https://rapidloans.ai/",
+    logo: "/logos/rapid-loans.svg",
   },
   {
     slug: "access-point-india",
@@ -144,6 +165,8 @@ export const companies: Company[] = [
     regions: "West, Central & North India",
     year: 2008,
     sector: "infrastructure",
+    website: "https://accesspoint.co.in/",
+    logo: "/logos/access-point.png",
   },
   {
     slug: "diligenceos-global",
@@ -154,6 +177,8 @@ export const companies: Company[] = [
     year: 2020,
     sector: "business",
     international: true,
+    website: "https://dosacc.com/",
+    logo: "/logos/diligenceos.svg",
   },
   {
     slug: "workex-solutions",
@@ -163,6 +188,8 @@ export const companies: Company[] = [
     regions: "Pan India",
     year: 2018,
     sector: "business",
+    acquired: true,
+    website: "https://workex.jobs/",
   },
   {
     slug: "study-circle-hub",
@@ -172,6 +199,9 @@ export const companies: Company[] = [
     regions: "Mumbai, Maharashtra",
     year: 2023,
     sector: "education",
+    acquired: true,
+    website: "https://www.edunationacademy.co.in/",
+    logo: "/logos/edunation.jpg",
   },
   {
     slug: "akshantree-foods",
@@ -190,6 +220,8 @@ export const companies: Company[] = [
     regions: "Ahmedabad, Jaipur, Delhi",
     year: 2024,
     sector: "infrastructure",
+    website: "https://vedastudio.co.in/",
+    logo: "/logos/veda.png",
   },
 ];
 
@@ -200,6 +232,9 @@ export const sectorById = Object.fromEntries(sectors.map((s) => [s.id, s])) as R
   SectorId,
   Sector
 >;
+
+/** Bare host for display, e.g. "mbsindia.net". */
+export const siteHost = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 export const companiesInSector = (id: SectorId) => companies.filter((c) => c.sector === id);
 

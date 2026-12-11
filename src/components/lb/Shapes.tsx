@@ -12,7 +12,7 @@ const C = {
 };
 
 /** order → animation delay step; from → which way the shape grows in. */
-const s = (o: number, from: "grow" | "up" | "down" | "left" | "right" | "fade" = "grow") => ({
+const s = (o: number, from: "grow" | "up" | "down" | "left" | "right" | "fade" | "drop" = "grow") => ({
   className: `lb-s lb-s--${from}`,
   style: { "--o": o } as CSSProperties,
 });
@@ -26,7 +26,7 @@ export function Shapes({ kind, className = "" }: { kind: Composition; className?
           <rect x="0" y="0" width="200" height="400" fill={C.stone} {...s(0, "down")} />
           <rect x="200" y="0" width="200" height="400" fill={C.red} {...s(1, "up")} />
           <path d="M200 0 A200 200 0 0 1 200 400 Z" fill={C.black} {...s(2, "left")} />
-          <circle cx="100" cy="300" r="100" fill={C.blue} {...s(3)} />
+          <circle cx="100" cy="300" r="100" fill={C.blue} {...s(3, "drop")} />
         </>
       )}
       {kind === "story" && (
