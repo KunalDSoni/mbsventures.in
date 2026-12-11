@@ -115,7 +115,7 @@ export const companies: Company[] = [
   {
     slug: "capitalplus-finsales",
     name: "Capitalplus Finsales I Private Limited",
-    short: "Capitalplus Finsales",
+    short: "Capitalplus",
     business: "Banking correspondence",
     regions: "Pan India",
     year: 2017,
