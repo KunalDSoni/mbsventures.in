@@ -222,15 +222,34 @@ test.describe("contact form", () => {
     await expect(page.locator("#name")).toBeFocused();
   });
 
-  test("valid submission shows a clear outcome", async ({ page }) => {
+  async function fillValid(page: Page) {
     await page.goto("/contact");
     await page.fill("#name", "Test Person");
     await page.fill("#email", "test@example.com");
     await page.fill("#message", "This is a test enquiry from the QA suite.");
+  }
+
+  test("valid submission emails Hemendra Sinh directly", async ({ page }) => {
+    let sent: { url: string; body: Record<string, string> } | null = null;
+    await page.route("https://formsubmit.co/**", async (route) => {
+      sent = { url: route.request().url(), body: route.request().postDataJSON() };
+      await route.fulfill({ json: { success: "true", message: "The form was submitted successfully." } });
+    });
+    await fillValid(page);
     await page.getByRole("button", { name: /Send message/ }).click();
-    // Built without NEXT_PUBLIC_CONTACT_ENDPOINT, every enquiry is handed to the visitor's email app,
-    // addressed to Hemendra Sinh — never a fake "sent" confirmation.
-    await expect(page.getByText(/temporarily unavailable/i)).toHaveCount(0);
+    await expect(page.getByRole("status")).toContainText(/has been sent/i);
+    expect(sent!.url).toBe("https://formsubmit.co/ajax/hemendra@mbsindia.net");
+    expect(sent!.body).toMatchObject({ name: "Test Person", email: "test@example.com", _replyto: "test@example.com" });
+  });
+
+  test("failed delivery says so and offers an email fallback", async ({ page }) => {
+    await page.route("https://formsubmit.co/**", (route) =>
+      route.fulfill({ json: { success: "false", message: "This form needs Activation." } }),
+    );
+    await fillValid(page);
+    await page.getByRole("button", { name: /Send message/ }).click();
+    await expect(page.getByText(/couldn't send/i)).toBeVisible();
+    await expect(page.getByRole("link", { name: /Email us instead/ })).toHaveAttribute("href", /^mailto:hemendra@mbsindia\.net\?/);
     await expect(page.getByRole("status")).toHaveCount(0);
   });
 

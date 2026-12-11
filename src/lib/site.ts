@@ -6,8 +6,8 @@ export const site = {
   /**
    * Contact details, rendered on the contact page and footer; a null value is hidden.
    * Set them here or with NEXT_PUBLIC_CONTACT_EMAIL / _PHONE / _ADDRESS at build time.
-   * `inbox` is where every contact-form enquiry goes (Hemendra Sinh). With no
-   * NEXT_PUBLIC_CONTACT_ENDPOINT, the form opens the visitor's email app addressed to it.
+   * `inbox` is where every contact-form enquiry is emailed (Hemendra Sinh), via FormSubmit
+   * unless NEXT_PUBLIC_CONTACT_ENDPOINT names another form service.
    */
   contact: {
     inbox: "hemendra@mbsindia.net",

@@ -14,6 +14,7 @@ export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
+  const [mailto, setMailto] = useState("");
   const form = useRef<HTMLFormElement>(null);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -22,6 +23,7 @@ export function ContactForm() {
     setStatus("sending");
     setErrors({});
     setMessage("");
+    setMailto("");
     // Client-side validation (static site: no server).
     const errs: Record<string, string> = {};
     if (String(data.name ?? "").trim().length < 2) errs.name = "Please enter your name.";
@@ -35,38 +37,41 @@ export function ContactForm() {
       return;
     }
     if (data.website) return; // honeypot
-    // Set NEXT_PUBLIC_CONTACT_ENDPOINT (e.g. a Formspree form URL) at build time to enable delivery.
-    const endpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT;
-    if (!endpoint) {
-      // No form service configured: hand the message to the visitor's email app, addressed to the inbox.
-      if (site.contact.inbox) {
-        const subject = `${data.topic || "Enquiry"} — ${data.name}`;
-        const body = [
-          String(data.message ?? ""),
-          "",
-          `${data.name}${data.organisation ? `, ${data.organisation}` : ""}`,
-          String(data.email ?? ""),
-        ].join("\n");
-        window.location.href = `mailto:${site.contact.inbox}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        setMessage("");
-        setStatus("idle");
-        return;
-      }
-      setMessage("Online enquiries are temporarily unavailable. Please try again later.");
-      setStatus("error");
-      return;
-    }
+    const subject = `${data.topic || "Enquiry"} — ${data.name}`;
+    // Static site: delivery goes through a form-to-email service. NEXT_PUBLIC_CONTACT_ENDPOINT
+    // overrides it; otherwise FormSubmit emails the enquiry straight to site.contact.inbox.
+    const endpoint =
+      process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || `https://formsubmit.co/ajax/${site.contact.inbox}`;
     try {
       const r = await fetch(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          name: data.name,
+          email: data.email,
+          organisation: data.organisation || "—",
+          topic: data.topic,
+          message: data.message,
+          _subject: `Website enquiry: ${subject}`,
+          _replyto: data.email,
+          _template: "table",
+          _captcha: "false",
+        }),
       });
-      if (!r.ok) throw new Error(String(r.status));
+      const res = (await r.json().catch(() => ({}))) as { success?: boolean | string; ok?: boolean };
+      if (!r.ok || res.success === false || res.success === "false") throw new Error(String(r.status));
       setStatus("sent");
       form.current?.reset();
     } catch {
-      setMessage("We couldn't send your message. Please try again shortly.");
+      // Delivery failed: offer the visitor's email app as a fallback so the enquiry isn't lost.
+      const body = [
+        String(data.message ?? ""),
+        "",
+        `${data.name}${data.organisation ? `, ${data.organisation}` : ""}`,
+        String(data.email ?? ""),
+      ].join("\n");
+      setMailto(`mailto:${site.contact.inbox}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
+      setMessage("We couldn't send your message.");
       setStatus("error");
     }
   }
@@ -135,6 +140,14 @@ export function ContactForm() {
         <PillButton type="submit">{status === "sending" ? "Sending…" : "Send message"}</PillButton>
         <p className="text-[0.85rem] text-ink/60" aria-live="polite">
           {message && <span className="text-red-700">{message}</span>}
+          {mailto && (
+            <>
+              {" "}
+              <a href={mailto} className="link-sweep text-ultra">
+                Email us instead
+              </a>
+            </>
+          )}
         </p>
       </div>
     </form>
