@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { site } from "../src/lib/site";
 
 const ROUTES = ["/", "/portfolio", "/group", "/founders", "/insights", "/contact"];
 const VIEWPORTS = [
@@ -227,10 +228,14 @@ test.describe("contact form", () => {
     await page.fill("#email", "test@example.com");
     await page.fill("#message", "This is a test enquiry from the QA suite.");
     await page.getByRole("button", { name: /Send message/ }).click();
-    // Built without NEXT_PUBLIC_CONTACT_ENDPOINT or NEXT_PUBLIC_CONTACT_EMAIL, the form must say it
-    // can't send rather than pretend the message went through.
-    await expect(page.getByText(/temporarily unavailable/i)).toBeVisible();
+    // Built without NEXT_PUBLIC_CONTACT_ENDPOINT, every enquiry is handed to the visitor's email app,
+    // addressed to Hemendra Sinh — never a fake "sent" confirmation.
+    await expect(page.getByText(/temporarily unavailable/i)).toHaveCount(0);
     await expect(page.getByRole("status")).toHaveCount(0);
+  });
+
+  test("enquiries are addressed to Hemendra Sinh", () => {
+    expect(site.contact.inbox).toBe("hemendra@mbsindia.net");
   });
 });
 

@@ -6,10 +6,11 @@ export const site = {
   /**
    * Contact details, rendered on the contact page and footer; a null value is hidden.
    * Set them here or with NEXT_PUBLIC_CONTACT_EMAIL / _PHONE / _ADDRESS at build time.
-   * With an email set and no NEXT_PUBLIC_CONTACT_ENDPOINT, the contact form opens the
-   * visitor's email app addressed to it.
+   * `inbox` is where every contact-form enquiry goes (Hemendra Sinh). With no
+   * NEXT_PUBLIC_CONTACT_ENDPOINT, the form opens the visitor's email app addressed to it.
    */
   contact: {
+    inbox: "hemendra@mbsindia.net",
     email: (process.env.NEXT_PUBLIC_CONTACT_EMAIL || null) as string | null,
     phone: (process.env.NEXT_PUBLIC_CONTACT_PHONE || null) as string | null,
     address: (process.env.NEXT_PUBLIC_CONTACT_ADDRESS || null) as string | null,
