@@ -22,7 +22,7 @@ function Plate({ c, hidden }: { c: Company; hidden?: boolean }) {
       </span>
       <span className="sq-plate__foot sq-mono">
         <span className="sq-plate__name">{c.short}</span>
-        <span className="sq-plate__host">{c.website ? `Visit ${siteHost(c.website)} ↗` : c.regions}</span>
+        <span className="sq-plate__host">{c.website ? `${siteHost(c.website)} ↗` : c.regions}</span>
       </span>
     </>
   );
