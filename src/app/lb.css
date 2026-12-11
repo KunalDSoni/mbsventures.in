@@ -379,7 +379,8 @@
 .lb-co__name em,
 .lb-co__year {
   font-style: normal;
-  color: rgba(0, 0, 0, 0.5);
+  /* 0.62 keeps these above the 4.5:1 contrast minimum on paper. */
+  color: rgba(0, 0, 0, 0.62);
 }
 .lb-co__year {
   font-family: var(--font-mono);
@@ -407,7 +408,7 @@
   opacity: 0;
 }
 .lb-co__serif em {
-  color: rgba(0, 0, 0, 0.45);
+  color: rgba(0, 0, 0, 0.62);
 }
 
 /* Name + site address sit together; the address unfolds on hover. */
