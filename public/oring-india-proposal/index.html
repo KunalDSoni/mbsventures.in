@@ -498,7 +498,8 @@ html[data-lang=th] .morph .a[lang=hi]{font-size:1em}
   .tools{gap:12px}
   .pdf{font-size:13px}
 }
-@media (max-width:380px){.pdf{display:none}}
+@media (max-width:480px){.pdf .pdf-long{display:none}.top .wrap{gap:12px;padding:0 16px}.mark{font-size:13px}.tools{gap:10px}.lang-btn{min-width:52px;padding:0 12px}}
+@media (max-width:389px){.pdf{display:none}}
 /* touch: comfortable tap targets */
 @media (pointer:coarse){
   .lang-btn{height:42px;padding:0 18px}
@@ -746,7 +747,7 @@ a.mv:hover{text-decoration-style:solid}
     </nav>
     <div class="tools">
       <button type="button" class="lang-btn" id="langBtn" lang="th" aria-label="อ่านเป็นภาษาไทย · Switch to Thai">ไทย</button>
-      <a class="pdf" href="pdf/O-Ring-India-Proposal-EN.pdf?v=20261208i" data-th-href="pdf/O-Ring-India-Proposal-TH.pdf?v=20261208i" download data-pdf data-th="ดาวน์โหลด PDF →">Download PDF →</a>
+      <a class="pdf" href="pdf/O-Ring-India-Proposal-EN.pdf" data-th-href="pdf/O-Ring-India-Proposal-TH.pdf" download data-pdf data-th="<span class=pdf-long>ดาวน์โหลด </span>PDF →"><span class=pdf-long>Download </span>PDF →</a>
     </div>
   </div>
 </header>
@@ -762,7 +763,7 @@ a.mv:hover{text-decoration-style:solid}
     <p class="lead rv" data-th="ข้อเสนอเพื่อนำ O Ring Massage &amp; Spa สู่เมืองต่าง ๆ ในอินเดียภายในสามปี โดยมีสถาบันฝึกอบรมของเราเองคอยผลิตนักบำบัดที่รักษามาตรฐานความเป็นไทยแท้ในทุกสาขา">A proposal to bring O Ring Massage &amp; Spa to Indian cities in three years, backed by our own academy, training the therapists who keep every branch authentically Thai.</p>
     <p class="byline rv" data-th="จาก <b>เหเมนทระ สินห์ โซลังกี</b> ผู้ก่อตั้ง <a class=mv href=https://mbsventures.in target=_blank rel=noopener>โมเดิร์น เวนเจอร์ส</a>">From <b>Hemendra Sinh Solanki</b>, Founder of <a class=mv href=https://mbsventures.in target=_blank rel=noopener>Modern Ventures</a></p>
     <div class="hero-cta rv">
-      <a class="btn" href="loi/O-Ring-India-LOI-EN.pdf?v=20261208i" data-th-href="loi/O-Ring-India-LOI-TH.pdf?v=20261208i" download data-th="ดาวน์โหลด LOI ↓">Download LOI ↓</a>
+      <a class="btn" href="loi/O-Ring-India-LOI-EN.pdf" data-th-href="loi/O-Ring-India-LOI-TH.pdf" download data-th="ดาวน์โหลด LOI ↓">Download LOI ↓</a>
     </div>
     <div class="glance rv">
       <div><div class="big">30</div><div class="cap" data-th="สาขา O Ring ภายใน 3 ปี">O Ring branches in three years</div></div>
@@ -1092,7 +1093,7 @@ a.mv:hover{text-decoration-style:solid}
 
     <div class="econ" hidden>
       <p class="eyebrow rv" data-th="ตัวเลขทางการเงินของสถาบัน">Academy economics</p>
-      <h2 class="rv" style="max-width:22ch" data-th="คืนทุนค่าก่อตั้งภายในปีที่ 2 จากกำไรดำเนินงานเพียงอย่างเดียว">Pays back its setup cost within Year 2, from operating profit alone.</h2>
+      <h2 class="rv" style="max-width:22ch" data-th="เงินสดเป็นบวกในปีที่ 2 และคืนทุนค่าก่อตั้งในปีที่ 3 จากกำไรดำเนินงาน">Cash-positive in Year 2, and pays back its setup cost in Year 3 from operating profit.</h2>
       <div class="econ-grid">
         <div class="panel rv">
           <h4 data-th='เงินลงทุนครั้งเดียว <span class="m" data-v="2800000"></span>'>One-time setup · <span class="m" data-v="2800000"></span></h4>
@@ -1129,7 +1130,7 @@ a.mv:hover{text-decoration-style:solid}
 
       <div class="panel rv pl" id="pl">
         <h4 data-th="ผลประกอบการ สถาบันและธุรกิจจัดส่งบุคลากร">Academy &amp; B2B staffing results</h4>
-        <p class="plsum" data-th='ใกล้จุดคุ้มทุนในปีแรกซึ่งเป็นช่วงเริ่มต้น จากนั้นมี EBITDA เงินสด <b><span class="m" data-v="7256000"></span></b> ในปีที่ 2 เมื่อจัดส่งบุคลากรเฉลี่ย 150 คน'>Near break-even in the ramp-up year, then <b><span class="m" data-v="7256000"></span></b> cash EBITDA in Year 2 with 150 staff placed on average.</p>
+        <p class="plsum" data-th='ขาดทุน <b><span class="m" data-v="3070000"></span></b> ในปีแรกซึ่งเป็นช่วงเริ่มต้น จากนั้นมี EBITDA เงินสด <b><span class="m" data-v="4556000"></span></b> ในปีที่ 2 เมื่อจัดส่งบุคลากรเฉลี่ย 150 คน'>A <b><span class="m" data-v="3070000"></span></b> loss in the ramp-up year, then <b><span class="m" data-v="4556000"></span></b> cash EBITDA in Year 2 with 150 staff placed on average.</p>
         <div class="plleg">
           <span><i class="k-in"></i><span data-th="เงินสดรับ">Cash in</span></span>
           <span><i class="k-cost"></i><span data-th="ค่าใช้จ่าย">Cost</span></span>
@@ -1139,14 +1140,14 @@ a.mv:hover{text-decoration-style:solid}
         </div>
         <div id="plrows" role="table" aria-label="Academy and B2B staffing results, Year 1 and Year 2"></div>
         <div class="plnotes">
-          <p data-th='<b>ค่าจัดหางาน</b>120 คน × <span class=amt>₹30,000</span> = <span class="m" data-v="3600000"></span> ต่อปี'><b>Placement fees</b>120 × <span class=amt>₹30,000</span> = <span class="m" data-v="3600000"></span> a year.</p>
+          <p data-th='<b>ค่าจัดหางาน</b>เฉพาะสาย B: 30 คน × <span class=amt>₹30,000</span> = <span class="m" data-v="900000"></span> ต่อปี (สาย A 120 คนเข้าทำงานในสาขาของเราเองและนับรวมในค่าจ้างเอเจนซีที่ประหยัดได้)'><b>Placement fees</b>Track B only: 30 × <span class=amt>₹30,000</span> = <span class="m" data-v="900000"></span> a year. The 120 Track A graduates join our own branches and are counted under hiring cost saved.</p>
           <p data-th='<b>ส่วนต่างค่าบริการบุคลากร</b><span class=amt>₹6,500</span> ต่อคนต่อเดือน ปีที่ 1 เฉลี่ย 50 คน = <span class="m" data-v="3900000"></span> (รุ่นละ 20 คน ทุก 2 เดือน) ปีที่ 2 เฉลี่ย 150 คน = <span class="m" data-v="11700000"></span>'><b>Staffing margin</b><span class=amt>₹6,500</span> per placed staff per month. Year 1: 50 average staff = <span class="m" data-v="3900000"></span> (20 graduates join every two months). Year 2: 150 = <span class="m" data-v="11700000"></span>.</p>
           <p data-th='<b>ค่าจ้างเอเจนซีที่ประหยัดได้</b>120 คน × <span class=amt>₹25,000</span> ประมาณการสมมติว่าทุกรุ่นเต็ม 25 คนและผ่านการรับรองทั้งหมด'><b>Hiring cost saved</b>120 internal graduates × <span class=amt>₹25,000</span> agency value. Assumes every batch fills its 25 seats and every trainee certifies.</p>
         </div>
       </div>
       <div class="roi rv">
-        <div class="big">2.5×</div>
-        <p data-th='<b>ครอบคลุมเงินลงทุน <span class="m" data-v="2800000"></span> ได้ 2.5 เท่า</b> จากกำไรดำเนินงานภายในสิ้นปีที่ 2: EBITDA ปีที่ 1 <span class="m" data-v="-370000"></span> (ปีเริ่มต้น) และปีที่ 2 <span class="m" data-v="7256000"></span> รวม <span class="m" data-v="6886000"></span> ภายในสิ้นปีที่ 2 ค่าจ้างเอเจนซีที่ประหยัดได้ <span class="m" data-v="3000000"></span> ต่อปีเป็นมูลค่าเพิ่มเติม'><b>Covers its <span class="m" data-v="2800000"></span> setup cost 2.5 times</b> from operating profit by end of Year 2: EBITDA of <span class="m" data-v="-370000"></span> in Year 1 (ramp-up year) and <span class="m" data-v="7256000"></span> in Year 2, <span class="m" data-v="6886000"></span> cumulative. Estimated hiring savings of <span class="m" data-v="3000000"></span> a year come on top.</p>
+        <div class="big" data-th="ปีที่ 3">Year 3</div>
+        <p data-th='<b>คืนทุนค่าก่อตั้ง <span class="m" data-v="2800000"></span> ในปีที่ 3</b> จากกำไรดำเนินงาน: EBITDA ปีที่ 1 <span class="m" data-v="-3070000"></span> (ปีเริ่มต้น) และปีที่ 2 <span class="m" data-v="4556000"></span> รวม <span class="m" data-v="1486000"></span> ภายในสิ้นปีที่ 2 หากรวมค่าจ้างเอเจนซีที่ประหยัดได้ (ประมาณการ) <span class="m" data-v="3000000"></span> ต่อปี จะคืนทุนภายในปีที่ 2'><b>Recovers its <span class="m" data-v="2800000"></span> setup cost in Year 3</b> from operating profit: EBITDA of <span class="m" data-v="-3070000"></span> in Year 1 (ramp-up year) and <span class="m" data-v="4556000"></span> in Year 2, <span class="m" data-v="1486000"></span> cumulative by end of Year 2. Counting estimated hiring savings of <span class="m" data-v="3000000"></span> a year, it is covered within Year 2.</p>
       </div>
     </div>
   </div>
@@ -1244,7 +1245,7 @@ a.mv:hover{text-decoration-style:solid}
     <h2 class="rv" data-th="จากพัทยา สู่สาขาแรก">From Pattaya to the first branch.</h2>
     <ol class="steps rv">
       <li><div class="when" data-th="ธันวาคม 2569">December 2026</div><h4 data-th="พบกันที่พัทยา">Meet in Pattaya</h4><p data-th="ตกลงแนวทางความร่วมมือ ค่าธรรมเนียม และสิทธิ์แต่เพียงผู้เดียว">Align on the partnership, fees and exclusivity.</p></li>
-      <li><div class="when" data-th="ขั้นที่ 2">Step 2</div><h4 data-th="ลงนาม LOI (ไม่ผูกพัน)">Sign a non-binding LOI</h4><p data-th='เอกสารฉบับสั้น ครอบคลุมเงื่อนไขสาขาและสถาบัน<br><a class="loi" href="loi/O-Ring-India-LOI-TH.pdf?v=20261208i" target="_blank" rel="noopener">อ่านร่าง LOI →</a>'>A short letter covering store and academy terms.<br><a class="loi" href="loi/O-Ring-India-LOI-EN.pdf?v=20261208i" target="_blank" rel="noopener">Read the draft LOI →</a></p></li>
+      <li><div class="when" data-th="ขั้นที่ 2">Step 2</div><h4 data-th="ลงนาม LOI (ไม่ผูกพัน)">Sign a non-binding LOI</h4><p data-th='เอกสารฉบับสั้น ครอบคลุมเงื่อนไขสาขาและสถาบัน<br><a class="loi" href="loi/O-Ring-India-LOI-TH.pdf" target="_blank" rel="noopener">อ่านร่าง LOI →</a>'>A short letter covering store and academy terms.<br><a class="loi" href="loi/O-Ring-India-LOI-EN.pdf" target="_blank" rel="noopener">Read the draft LOI →</a></p></li>
       <li><div class="when" data-th="ขั้นที่ 3">Step 3</div><h4 data-th="สัญญามาสเตอร์แฟรนไชส์">Master franchise agreement</h4><p data-th="ตรวจสอบสถานะและจัดทำสัญญาฉบับสมบูรณ์">Due diligence and the definitive agreement.</p></li>
       <li><div class="when" data-th="ขั้นที่ 4">Step 4</div><h4 data-th="เปิดสถาบันนอร์ทอีสต์">Open the North East Academy</h4><p data-th="ตกแต่งสถาบันและรับผู้ฝึกรุ่นแรก 25 คน">Fit-out and first batch of 25 trainees.</p></li>
       <li><div class="when" data-th="ขั้นที่ 5">Step 5</div><h4 data-th="เปิด 6 สาขาแรก">Open the first six branches</h4><p data-th="ในเมืองใหญ่และเมืองท่องเที่ยวที่คัดเลือกจากการวิจัยตลาด พร้อมนักบำบัดจากสถาบัน">In metros and tourist cities chosen through our market research, staffed by academy graduates.</p></li>
@@ -1263,8 +1264,8 @@ a.mv:hover{text-decoration-style:solid}
         <p class="from" data-th="<b>เหเมนทระ สินห์ โซลังกี</b> · ผู้ก่อตั้ง <a class=mv href=https://mbsventures.in target=_blank rel=noopener>โมเดิร์น เวนเจอร์ส</a>"><b>Hemendra Sinh Solanki</b> · Founder, <a class=mv href=https://mbsventures.in target=_blank rel=noopener>Modern Ventures</a></p>
       </div>
       <div class="ctas rv">
-        <a class="btn ghost" href="loi/O-Ring-India-LOI-EN.pdf?v=20261208i" target="_blank" rel="noopener" data-th-href="loi/O-Ring-India-LOI-TH.pdf?v=20261208i" data-th="อ่านร่าง LOI">Read the draft LOI</a>
-        <a class="btn" href="pdf/O-Ring-India-Proposal-EN.pdf?v=20261208i" data-th-href="pdf/O-Ring-India-Proposal-TH.pdf?v=20261208i" download data-pdf data-th="ดาวน์โหลด PDF →">Download PDF →</a>
+        <a class="btn ghost" href="loi/O-Ring-India-LOI-EN.pdf" target="_blank" rel="noopener" data-th-href="loi/O-Ring-India-LOI-TH.pdf" data-th="อ่านร่าง LOI">Read the draft LOI</a>
+        <a class="btn" href="pdf/O-Ring-India-Proposal-EN.pdf" data-th-href="pdf/O-Ring-India-Proposal-TH.pdf" download data-pdf data-th="ดาวน์โหลด PDF →">Download PDF →</a>
       </div>
     </div>
     <p class="star-note" data-th="* ตัวเลขทั้งหมดเป็นการประมาณการ จำนวนเงินทั้งหมดเป็นการคาดการณ์และขึ้นอยู่กับข้อตกลงขั้นสุดท้าย">* All amounts are indicative projections and subject to the final agreement.</p>
@@ -1275,7 +1276,7 @@ a.mv:hover{text-decoration-style:solid}
 
 <script>
 (() => {
-  const RATE = 0.38; // indicative INR → THB
+  const RATE = 0.367; // indicative INR → THB
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const SVGNS = 'http://www.w3.org/2000/svg';
@@ -1477,11 +1478,11 @@ a.mv:hover{text-decoration-style:solid}
 
   /* ---------- P&L bars ---------- */
   const PL = [
-    { en: 'External cash inflow', th: 'รายรับจากภายนอก', sen: 'Placement fees + staffing margin', sth: 'ค่าจัดหางาน + ส่วนต่างค่าบริการบุคลากร', v: [7500000, 15300000] },
+    { en: 'External cash inflow', th: 'รายรับจากภายนอก', sen: 'Placement fees + staffing margin', sth: 'ค่าจัดหางาน + ส่วนต่างค่าบริการบุคลากร', v: [4800000, 12600000] },
     { en: 'Operating cost', th: 'ค่าใช้จ่ายดำเนินงาน', sen: 'Incl. O Ring certification royalty', sth: 'รวมค่าสิทธิการรับรองให้ O Ring', v: [7870000, 8044000], cls: 'cost' },
-    { en: 'Net cash EBITDA', th: 'EBITDA เงินสดสุทธิ', sen: 'Year 1: first graduates start work from month 3', sth: 'ปีที่ 1: ผู้สำเร็จการศึกษารุ่นแรกเริ่มทำงานตั้งแต่เดือนที่ 3', v: [-370000, 7256000] },
+    { en: 'Net cash EBITDA', th: 'EBITDA เงินสดสุทธิ', sen: 'Year 1: first graduates start work from month 3', sth: 'ปีที่ 1: ผู้สำเร็จการศึกษารุ่นแรกเริ่มทำงานตั้งแต่เดือนที่ 3', v: [-3070000, 4556000] },
     { en: 'Captive hiring cost saved', th: 'ค่าจ้างเอเจนซีที่ประหยัดได้', sen: 'Estimate, not cash: 120 graduates × <span class=amt>₹25,000</span>', sth: 'ประมาณการ ไม่ใช่เงินสด: 120 คน × <span class=amt>₹25,000</span>', v: [3000000, 3000000] },
-    { en: 'Total group economic value', th: 'มูลค่าทางเศรษฐกิจรวมของกลุ่ม', sen: 'EBITDA + hiring cost saved', sth: 'EBITDA + ค่าจ้างเอเจนซีที่ประหยัดได้', v: [2630000, 10256000], cls: 'total' }
+    { en: 'Total group economic value', th: 'มูลค่าทางเศรษฐกิจรวมของกลุ่ม', sen: 'EBITDA + hiring cost saved', sth: 'EBITDA + ค่าจ้างเอเจนซีที่ประหยัดได้', v: [-70000, 7556000], cls: 'total' }
   ];
   const PMIN = -1000000, PSPAN = 17000000;           // shared scale: −₹1M … ₹16M
   const ppct = v => ((v - PMIN) / PSPAN * 100).toFixed(3);
