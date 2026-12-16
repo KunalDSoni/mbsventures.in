@@ -6,11 +6,14 @@ export const site = {
   /**
    * Contact details, rendered on the contact page and footer; a null value is hidden.
    * Set them here or with NEXT_PUBLIC_CONTACT_EMAIL / _PHONE / _ADDRESS at build time.
-   * `inbox` is where every contact-form enquiry is emailed (Hemendra Sinh), via FormSubmit
-   * unless NEXT_PUBLIC_CONTACT_ENDPOINT names another form service.
+   * `inbox` is where every contact-form enquiry is emailed (Hemendra Sinh), via Web3Forms.
+   * `web3formsKey` is the Web3Forms access key registered to that inbox. It is public by design
+   * (it only lets a form send to that one inbox), so it lives here; NEXT_PUBLIC_WEB3FORMS_KEY
+   * overrides it at build time. With no key the form goes straight to its "Email us instead" fallback.
    */
   contact: {
     inbox: "hemendra@mbsindia.net",
+    web3formsKey: process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "610fbd20-7d3f-43be-b71e-dad9e47e8650",
     email: (process.env.NEXT_PUBLIC_CONTACT_EMAIL || null) as string | null,
     phone: (process.env.NEXT_PUBLIC_CONTACT_PHONE || null) as string | null,
     address: (process.env.NEXT_PUBLIC_CONTACT_ADDRESS || null) as string | null,

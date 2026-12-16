@@ -230,27 +230,42 @@ test.describe("contact form", () => {
   }
 
   test("valid submission emails Hemendra Sinh directly", async ({ page }) => {
+    test.skip(!site.contact.web3formsKey, "No Web3Forms access key configured");
     let sent: { url: string; body: Record<string, string> } | null = null;
-    await page.route("https://formsubmit.co/**", async (route) => {
+    await page.route("https://api.web3forms.com/**", async (route) => {
       sent = { url: route.request().url(), body: route.request().postDataJSON() };
-      await route.fulfill({ json: { success: "true", message: "The form was submitted successfully." } });
+      await route.fulfill({ json: { success: true, message: "Email sent successfully!" } });
     });
     await fillValid(page);
     await page.getByRole("button", { name: /Send message/ }).click();
     await expect(page.getByRole("status")).toContainText(/has been sent/i);
-    expect(sent!.url).toBe("https://formsubmit.co/ajax/hemendra@mbsindia.net");
-    expect(sent!.body).toMatchObject({ name: "Test Person", email: "test@example.com", _replyto: "test@example.com" });
+    expect(sent!.url).toBe("https://api.web3forms.com/submit");
+    expect(sent!.body).toMatchObject({
+      access_key: site.contact.web3formsKey,
+      name: "Test Person",
+      email: "test@example.com",
+    });
   });
 
   test("failed delivery says so and offers an email fallback", async ({ page }) => {
-    await page.route("https://formsubmit.co/**", (route) =>
-      route.fulfill({ json: { success: "false", message: "This form needs Activation." } }),
+    await page.route("https://api.web3forms.com/**", (route) =>
+      route.fulfill({ status: 400, json: { success: false, message: "Invalid access key" } }),
     );
     await fillValid(page);
     await page.getByRole("button", { name: /Send message/ }).click();
     await expect(page.getByText(/couldn't send/i)).toBeVisible();
     await expect(page.getByRole("link", { name: /Email us instead/ })).toHaveAttribute("href", /^mailto:hemendra@mbsindia\.net\?/);
     await expect(page.getByRole("status")).toHaveCount(0);
+  });
+
+  test("a form service that never answers still ends in the email fallback", async ({ page }) => {
+    await page.route("https://api.web3forms.com/**", () => {
+      /* never respond */
+    });
+    await fillValid(page);
+    await page.getByRole("button", { name: /Send message/ }).click();
+    await expect(page.getByRole("button", { name: /Sending/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Email us instead/ })).toBeVisible({ timeout: 25_000 });
   });
 
   test("enquiries are addressed to Hemendra Sinh", () => {

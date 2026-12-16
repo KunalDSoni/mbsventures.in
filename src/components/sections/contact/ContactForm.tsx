@@ -8,6 +8,9 @@ import { site } from "@/lib/site";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
+const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+const SEND_TIMEOUT_MS = 15_000;
+
 const topics = ["General enquiry", "Partnerships", ...companies.map((c) => `About ${c.short}`)];
 
 export function ContactForm() {
@@ -38,32 +41,35 @@ export function ContactForm() {
     }
     if (data.website) return; // honeypot
     const subject = `${data.topic || "Enquiry"} — ${data.name}`;
-    // Static site: delivery goes through a form-to-email service. NEXT_PUBLIC_CONTACT_ENDPOINT
-    // overrides it; otherwise FormSubmit emails the enquiry straight to site.contact.inbox.
-    const endpoint =
-      process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || `https://formsubmit.co/ajax/${site.contact.inbox}`;
+    // Static site: delivery goes through Web3Forms, which emails the enquiry to the inbox
+    // registered with site.contact.web3formsKey (hemendra@mbsindia.net). A request that hangs
+    // is abandoned after SEND_TIMEOUT_MS so the visitor always gets the email fallback.
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), SEND_TIMEOUT_MS);
     try {
-      const r = await fetch(endpoint, {
+      if (!site.contact.web3formsKey) throw new Error("No Web3Forms access key");
+      const r = await fetch(WEB3FORMS_ENDPOINT, {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json" },
+        signal: abort.signal,
         body: JSON.stringify({
+          access_key: site.contact.web3formsKey,
+          subject: `Website enquiry: ${subject}`,
+          from_name: "MBS Ventures website",
           name: data.name,
           email: data.email,
           organisation: data.organisation || "—",
           topic: data.topic,
           message: data.message,
-          _subject: `Website enquiry: ${subject}`,
-          _replyto: data.email,
-          _template: "table",
-          _captcha: "false",
+          botcheck: "",
         }),
       });
-      const res = (await r.json().catch(() => ({}))) as { success?: boolean | string; ok?: boolean };
-      if (!r.ok || res.success === false || res.success === "false") throw new Error(String(r.status));
+      const res = (await r.json().catch(() => ({}))) as { success?: boolean | string };
+      if (!r.ok || res.success !== true) throw new Error(String(r.status));
       setStatus("sent");
       form.current?.reset();
     } catch {
-      // Delivery failed: offer the visitor's email app as a fallback so the enquiry isn't lost.
+      // Delivery failed or timed out: offer the visitor's email app as a fallback so the enquiry isn't lost.
       const body = [
         String(data.message ?? ""),
         "",
@@ -73,6 +79,8 @@ export function ContactForm() {
       setMailto(`mailto:${site.contact.inbox}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
       setMessage("We couldn't send your message.");
       setStatus("error");
+    } finally {
+      clearTimeout(timer);
     }
   }
 

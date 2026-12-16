@@ -24,7 +24,7 @@ npx playwright test
 | `NEXT_PUBLIC_CONTACT_EMAIL` (`vars.CONTACT_EMAIL`) | Email shown on the contact page and footer (form enquiries go to `site.contact.inbox` in `src/lib/site.ts`) |
 | `NEXT_PUBLIC_CONTACT_PHONE` (`vars.CONTACT_PHONE`) | Phone number shown on the contact page and footer |
 | `NEXT_PUBLIC_CONTACT_ADDRESS` (`vars.CONTACT_ADDRESS`) | Postal address shown on the contact page and footer |
-| `NEXT_PUBLIC_CONTACT_ENDPOINT` (`vars.CONTACT_ENDPOINT`) | Optional form service URL that overrides the default. Unset, the form posts to FormSubmit (`formsubmit.co/ajax/<inbox>`), which emails each enquiry to hemendra@mbsindia.net. FormSubmit needs a one-time 'Activate Form' click from that inbox after the first submission. |
+| `NEXT_PUBLIC_WEB3FORMS_KEY` | Optional. Overrides the Web3Forms access key in `src/lib/site.ts`. The contact form posts to Web3Forms (`api.web3forms.com/submit`), which emails each enquiry to hemendra@mbsindia.net, the inbox the key is registered to. With no key, or if sending fails or takes over 15 seconds, the form offers an "Email us instead" link. |
 | `NEXT_PUBLIC_SITE_URL` | Canonical site URL |
 | `NEXT_PUBLIC_BASE_PATH` | Path prefix when served from a sub-path |
 

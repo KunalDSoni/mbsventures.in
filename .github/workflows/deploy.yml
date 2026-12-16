@@ -31,7 +31,6 @@ jobs:
       - run: npx next typegen && npx tsc --noEmit
       - run: npm run build
         env:
-          NEXT_PUBLIC_CONTACT_ENDPOINT: ${{ vars.CONTACT_ENDPOINT }}
           NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
           NEXT_PUBLIC_CONTACT_PHONE: ${{ vars.CONTACT_PHONE }}
           NEXT_PUBLIC_CONTACT_ADDRESS: ${{ vars.CONTACT_ADDRESS }}
