@@ -70,6 +70,8 @@ html[lang=th] .mark .pt{letter-spacing:.02em;text-transform:none;font-size:.7em}
 
 /* hero */
 .hero{text-align:center;padding:120px 0 70px;position:relative;overflow:hidden}
+/* Fill the first screen so it ends at the fold, not on an empty strip of the next section */
+@media (min-height:640px) and (min-width:701px){.hero{min-height:calc(100vh - 57px);min-height:calc(100svh - 57px);display:flex;flex-direction:column;justify-content:center;padding-top:40px;padding-bottom:40px}section.hero svg.lotus-bg{position:static;margin:0 auto 26px;flex:none}}
 .hero .lotus-bg{position:absolute;left:50%;top:22px;width:120px;margin-left:-60px;color:var(--blue);opacity:.7}
 @media (max-width:620px){.hero .lotus-bg{top:8px;width:84px;margin-left:-42px}}
 .lotus-fx{overflow:visible}
@@ -131,7 +133,7 @@ footer a{color:var(--navy)}
   body{font-size:12.5px;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   header.top,.toc,.ctas,.no-print{display:none!important}
   section,.reply{padding:0 0 8mm}
-  .hero{padding:4mm 0 8mm}
+  .hero{padding:4mm 0 8mm;min-height:0!important;display:block!important}
   .band{background:none;border:0}
   .wrap{max-width:none;padding:0}
   h1{font-size:34px}h2{font-size:22px}
