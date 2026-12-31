@@ -95,6 +95,8 @@
   z-index: 3;
   flex: 1;
   min-height: 0;
+  /* Same side edges as .sq-wrap, so the photo lines up with the header and heading. */
+  margin-inline: max(var(--sq-pad), calc((100% - 1920px) / 2 + var(--sq-pad)));
   pointer-events: none;
 }
 .aix-hero__card {
