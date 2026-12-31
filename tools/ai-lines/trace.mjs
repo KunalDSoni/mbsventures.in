@@ -6,6 +6,7 @@ import fs from "node:fs";
 const DIR = "public/ai";
 /** name: [trace width, points to keep, blur] */
 const JOBS = {
+  "atal-bridge-w": [520, 1500, 1.8],
   "port-w": [520, 1500, 1.9], "robots-w": [520, 1500, 1.8], "coast-road-w": [520, 1500, 1.9], "sealink-w": [560, 1300, 1.4],
   "robot-blue-w": [520, 1500, 1.8], "building-dusk-w": [560, 1500, 1.5], "sealink-night-w": [560, 1300, 1.5],
   "robots-s": [320, 700, 1.7], "port-s": [320, 700, 1.9], "sealink-s": [320, 700, 1.5],

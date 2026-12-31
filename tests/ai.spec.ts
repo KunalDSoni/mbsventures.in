@@ -49,8 +49,8 @@ test.describe("AI page", () => {
     await page.waitForTimeout(4500); // Past the first photo change, had the clock started here.
     await page.locator(".sq-header").getByRole("link", { name: "AI", exact: true }).click();
     await page.waitForURL(/\/ai\/?$/);
-    await expect(page.locator('[data-slide="sealink-w"]')).toHaveCSS("opacity", "1", { timeout: 2500 });
-    await expect(page.locator('[data-slide="robots-w"]')).toHaveCSS("opacity", "0", { timeout: 500 });
+    await expect(page.locator('[data-slide="atal-bridge-w"]')).toHaveCSS("opacity", "1", { timeout: 2500 });
+    await expect(page.locator('[data-slide="sealink-w"]')).toHaveCSS("opacity", "0", { timeout: 500 });
     await expect(page.locator('img[src*="steel-tanks"]')).toHaveCount(0);
   });
 

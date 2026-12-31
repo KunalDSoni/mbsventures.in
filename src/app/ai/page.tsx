@@ -21,7 +21,7 @@ const Pic = ({ name, alt = "", eager, ...rest }: { name: string; alt?: string; e
   <img src={`${BASE}/ai/${name}.webp`} alt={alt} loading={eager ? "eager" : "lazy"} {...rest} />
 );
 
-const photos = ["sealink", "robots", "coast-road", "port", "sealink-night", "robot-blue", "building-dusk"];
+const photos = ["atal-bridge", "sealink", "robots", "coast-road", "port", "sealink-night", "robot-blue", "building-dusk"];
 
 /** The data layer: one bar per company, from its year of incorporation to today. */
 const FROM = 2003, TO = 2027;
@@ -100,7 +100,7 @@ export default function AiPage() {
           <div data-hero className="aix-hero">
             <div data-card className="aix-hero__card">
               {photos.map((p, i) => (
-                <Pic key={p} name={`${p}-w`} eager={i < 2} data-slide={`${p}-w`} className="aix-fill aix-cut" alt={i ? "" : "The Bandra–Worli Sea Link curving toward the Mumbai skyline"} />
+                <Pic key={p} name={`${p}-w`} eager={i < 2} data-slide={`${p}-w`} className="aix-fill aix-cut" alt={i ? "" : "The Atal Bridge in Ahmedabad, looking down the walkway under its red and orange sails"} />
               ))}
               <div className="aix-hero__shade" />
               <canvas data-hero-art className="aix-fill" aria-hidden="true" />
