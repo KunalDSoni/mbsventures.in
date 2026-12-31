@@ -47,7 +47,7 @@
   --sq-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --sq-ease-io: cubic-bezier(0.65, 0, 0.35, 1);
   --sq-pad: 48px;
-  --sq-header: 76px;
+  --sq-header: 84px;
   --font-serif: var(--font-serif-face), "Times New Roman", serif;
   --lb-paper: #f0ede8;
   --lb-black: #000;
@@ -81,7 +81,7 @@
 @media (max-width: 767.98px) {
   :root {
     --sq-pad: 20px;
-    --sq-header: 64px;
+    --sq-header: 68px;
   }
 }
 

@@ -148,6 +148,48 @@ test.describe("navigation", () => {
     await expect(header.getByRole("link", { name: "Our story" })).toHaveAttribute("aria-current", "page");
   });
 
+  test("companies menu lists every company, closes, and opens a sector", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await settle(page);
+    const button = page.getByRole("button", { name: "Our companies" });
+    const panel = page.locator("#sq-companies");
+    await expect(panel).toHaveAttribute("inert", "");
+    await button.click();
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    await expect(panel.locator("ul ul a")).toHaveCount(13);
+
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveAttribute("inert", "");
+    await expect(button).toBeFocused();
+
+    await button.click();
+    await page.mouse.click(700, 850);
+    await expect(panel).toHaveAttribute("inert", "");
+
+    // From another page, then again from the companies page itself
+    for (const [name, id] of [["Food & Hospitality", "food"], ["Education", "education"]]) {
+      await button.click();
+      await panel.getByRole("link", { name, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`/portfolio/?#sector-${id}$`));
+      const row = page.locator(`#sector-${id}`);
+      await expect(row).toHaveAttribute("data-open", "true");
+      await expect(row).toBeInViewport();
+      await expect(panel).toHaveAttribute("inert", "");
+    }
+  });
+
+  test("header leads to the AI page and to contact", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await settle(page);
+    const header = page.locator("header");
+    await header.getByRole("link", { name: "AI", exact: true }).click();
+    await expect(page).toHaveURL(/\/ai$/);
+    await header.getByRole("link", { name: "Talk to us" }).click();
+    await expect(page).toHaveURL(/\/contact$/);
+  });
+
   test("menu opens, closes with Escape, and navigates", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");

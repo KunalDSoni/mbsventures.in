@@ -41,7 +41,7 @@ export default function ContactPage() {
         }
         intro={<p>For partnerships, or enquiries about any company in the group, send us a message.</p>}
       />
-      <div style={{ height: "clamp(48px, 6vw, 96px)" }} />
+      <div id="form" style={{ height: "clamp(48px, 6vw, 96px)" }} />
       <section className="sq-wrap" style={{ paddingBottom: "clamp(64px, 8vw, 128px)" }} aria-label="Contact details and form">
         <div className="sq-contact">
           <dl className="sq-contact__dl" data-sq-reveal>

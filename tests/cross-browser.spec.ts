@@ -27,8 +27,8 @@ test.describe("cross-browser smoke", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    await page.locator("header").getByRole("link", { name: "Chronicle", exact: true }).click();
-    await expect(page).toHaveURL(/\/insights$/);
-    await expect(page.getByRole("heading", { level: 1, name: "The Chronicle" })).toBeVisible();
+    await page.locator("header").getByRole("link", { name: "Our story", exact: true }).click();
+    await expect(page).toHaveURL(/\/group$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Our Story" })).toBeVisible();
   });
 });

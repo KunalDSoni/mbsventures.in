@@ -1,0 +1,640 @@
+/* AI page: MBS paper, serif and solid colour, with line drawings traced from photos. */
+.aix {
+  background: var(--sq-paper);
+  color: var(--sq-ink);
+  font-family: var(--font-lb);
+  overflow: clip;
+}
+.aix h1,
+.aix h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.aix-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Stacked pictures: only the first shows until the script starts cutting. */
+.aix-cut:not(:first-child) {
+  opacity: 0;
+}
+
+.aix-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 24px;
+  background: var(--lb-black);
+  color: #fff;
+  font-size: 17px;
+  transition: background-color 0.3s, color 0.3s;
+}
+.aix-btn svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.4s var(--sq-ease);
+}
+.aix-btn:hover {
+  background: var(--lb-red-ink);
+  color: #fff;
+}
+.aix-btn:hover svg {
+  transform: translateX(4px);
+}
+.aix-btn--paper {
+  background: var(--sq-paper);
+  color: #000;
+}
+.aix :is(.aix-show, .aix-close) :focus-visible {
+  outline-color: #fff;
+}
+
+/* Opening: the line on paper, then the picture that becomes the scene below */
+.aix-open {
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - var(--sq-header));
+  min-height: 600px;
+  max-height: 1200px;
+}
+.aix-open__copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 48px;
+  width: 100%;
+  padding-block: clamp(20px, 3svh, 32px);
+}
+.aix-open h1 {
+  flex: none;
+  font-size: clamp(30px, 3.2vw, 56px);
+  line-height: 1.12;
+}
+/* Room for the circle's left edge between "does" and "real". */
+.aix-open h1 .sq-mark {
+  margin-left: 0.24em;
+}
+.aix-open h1 .sq-mark--circle svg {
+  left: -0.36em;
+  width: calc(100% + 0.7em);
+}
+.aix-open__copy p {
+  max-width: 24em;
+  font-size: clamp(16px, 1.15vw, 19px);
+  line-height: 1.4;
+}
+.aix-hero {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  min-height: 0;
+  pointer-events: none;
+}
+.aix-hero__card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--lb-stone);
+  will-change: transform;
+}
+.aix-hero__shade {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.16);
+}
+
+/* Layered scene: one stage that stays put while its three messages change. */
+.aix-show {
+  background: var(--sq-green);
+  color: #fff;
+}
+.aix-show__pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(56px, 11svh, 108px);
+  min-height: 100svh;
+  padding: 90px 20px;
+}
+.aix-stack {
+  width: min(66vw, 600px, 66svh);
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+}
+.aix-stack__in {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  --rx: -8deg;
+  --ry: 36deg;
+}
+.aix-stack canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100vw, 1100px);
+  height: 190%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.aix-beats {
+  display: grid;
+  gap: 90px;
+  width: 100%;
+}
+.aix-beat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+.aix-beat h2 {
+  font-size: clamp(34px, 3.7vw, 60px);
+  line-height: 1.1;
+}
+.aix-beat > p:not(.aix-label) {
+  max-width: 40em;
+  font-size: 18px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.aix-beat .aix-btn {
+  margin-top: 6px;
+}
+.aix-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 13px var(--font-mono);
+  text-transform: uppercase;
+}
+.aix-label::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .aix-show {
+    height: 390svh;
+    background: none;
+  }
+  .js .aix-show__pin {
+    position: sticky;
+    top: 0;
+    padding-bottom: 40px;
+  }
+  .js .aix-beat {
+    grid-area: 1 / 1;
+  }
+  .js .aix-beat:not(:first-child) {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.aix-plane {
+  position: absolute;
+  inset: 0;
+  /* Each layer carries the whole 3D transform: nested 3D is flattened in Safari's software painting. */
+  transform: translateX(var(--x, 0)) perspective(1500px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(calc(var(--d, 134px) * var(--z, 0)));
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.4);
+}
+.aix-plane--back {
+  --z: -1;
+  border-color: rgb(255 255 255 / 0.6);
+}
+.aix-plane--back2 {
+  --z: -0.76;
+}
+.aix-plane--photo {
+  border: 0;
+}
+/* The data layer: every company as a bar from its first year. */
+.aix-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4% 0;
+  border: 0;
+  background: var(--sq-paper);
+  color: #111;
+  font: clamp(5px, 1.5cqw, 9px) / 1 var(--font-mono);
+  opacity: 0;
+}
+.aix-pane div {
+  position: relative;
+  display: flex;
+  gap: 2%;
+  align-items: center;
+  height: 5.4%;
+  padding-left: 4%;
+}
+.aix-pane i {
+  position: absolute;
+  top: 0;
+  right: 4%;
+  bottom: 0;
+}
+
+/* The statement stays put and darkens while the next section slides over it. */
+.aix-sheets {
+  position: relative;
+  background: var(--lb-stone);
+}
+.aix-sheets > [data-under] {
+  position: sticky;
+}
+.aix-sheets > [data-under]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: #000;
+  opacity: calc(var(--dim, 0) * 0.55);
+  pointer-events: none;
+}
+.aix-quote {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  height: 100svh;
+  min-height: 560px;
+  background: var(--lb-stone);
+}
+.aix-quote__pic {
+  position: relative;
+  align-self: end;
+  height: calc(46% + 54% * var(--grow, 0));
+  overflow: hidden;
+}
+.aix-quote__pic img {
+  filter: brightness(0.78);
+}
+.aix-pin {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  border-radius: 50%;
+  background: #fff;
+}
+.aix-box {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  margin: -19px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  transition: left 0.7s var(--sq-ease), top 0.7s var(--sq-ease);
+}
+.aix-quote__panel {
+  align-self: center;
+  padding: clamp(28px, 5.5vw, 104px);
+}
+.aix-quote__panel p {
+  max-width: 14em;
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 4.5vw, 80px);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* What we look for */
+.aix-look {
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(72px, 9vw, 144px);
+  border-top: 1px solid #000;
+  background: var(--sq-paper);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Time to read the statement first. */
+  .aix-sheets > .aix-look {
+    margin-top: 45svh;
+  }
+}
+.aix-look h2 {
+  margin-bottom: clamp(36px, 4.5vw, 72px);
+  font-size: clamp(38px, 4.7vw, 76px);
+  line-height: 1.08;
+}
+.aix-look__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid #000;
+}
+.aix-look article {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(28px, 3vw, 48px);
+}
+.aix-look article:first-child {
+  padding-left: 0;
+}
+.aix-look article:last-child {
+  padding-right: 0;
+}
+.aix-look article + article {
+  border-left: 1px solid #000;
+}
+.aix-look h3 {
+  margin: clamp(36px, 4vw, 64px) 0 16px;
+  font-size: clamp(25px, 2.2vw, 36px);
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.aix-look article p {
+  max-width: 26em;
+  color: rgb(0 0 0 / 0.72);
+  font-size: 17px;
+  line-height: 1.55;
+}
+.aix-draw {
+  width: 100%;
+  height: clamp(130px, 13vw, 210px);
+  overflow: visible;
+  fill: var(--tone);
+}
+.aix-draw path {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 1.4;
+}
+.aix-draw .aix-draw__dots {
+  stroke-dasharray: 1 4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .aix-draw__line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.6s var(--sq-ease-io);
+  }
+  .js [data-in="on"] .aix-draw__line {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The next company: a row of line buildings and an empty plot */
+.aix-next {
+  padding-block: clamp(72px, 9vw, 144px);
+  border-top: 1px solid #000;
+}
+.aix-next h2 {
+  font-size: clamp(38px, 4.7vw, 76px);
+  line-height: 1.08;
+}
+.aix-next__row {
+  position: relative; /* Keeps the screen-reader text inside the scrolling row. */
+  margin-top: clamp(28px, 3.5vw, 56px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.aix-next__row::-webkit-scrollbar {
+  display: none;
+}
+.aix-next ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  /* At least 84px a building, so all 14 fit a 1280px laptop; narrower screens scroll the row. */
+  width: max(100%, calc(var(--n) * 84px + 2 * var(--sq-pad)));
+  padding: 4px var(--sq-pad);
+}
+.aix-next li {
+  min-width: 0;
+}
+.aix-next__built button,
+.aix-next__plot {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+}
+.aix-next__year {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: rgb(0 0 0 / 0.66);
+}
+.aix-next__lot {
+  position: relative;
+  display: block;
+  margin-top: 10px;
+  padding-right: 10px;
+}
+.aix-next__lot::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: #000;
+}
+.aix-next svg {
+  display: block;
+  overflow: visible;
+}
+.aix-next__lot svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 80 / 130;
+  fill: none;
+  stroke: var(--tone, var(--lb-red));
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  transition: transform 0.5s var(--sq-ease);
+  transform-origin: bottom;
+}
+.aix-next__built button:is(:hover, :focus-visible) svg {
+  transform: scaleY(1.05);
+}
+.aix-next__name {
+  padding: 12px 10px 0 0;
+  font-size: 14px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.aix-next__lot[data-empty="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 16% 10px 0 0;
+  border: 1.5px dashed var(--lb-red);
+  border-bottom: 0;
+}
+.aix-next__lot .aix-next__yours {
+  stroke-width: 2;
+}
+.aix-next__plot .aix-next__name {
+  color: var(--lb-red-ink);
+  font-weight: 500;
+}
+.aix-next__caption {
+  min-height: 3em;
+  margin-top: 22px;
+  color: rgb(0 0 0 / 0.72);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.aix-next__caption b {
+  margin-right: 0.4em;
+  color: #000;
+  font-weight: 500;
+}
+.aix-next__form {
+  display: grid;
+  gap: 20px;
+  margin-top: clamp(20px, 2.5vw, 40px);
+}
+.aix-next noscript a {
+  margin-top: 32px;
+}
+html:not(.js) .aix-next__form,
+html:not(.js) .aix-next__caption {
+  display: none;
+}
+.aix-next__form > div:not(.aix-next__send) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 2.9vw, 46px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.aix-next__form input {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 4px 0;
+  border-bottom: 1px solid #000;
+  border-radius: 0;
+  background: none;
+  color: var(--lb-red-ink);
+}
+.aix-next__form input::placeholder {
+  color: rgb(0 0 0 / 0.58);
+  opacity: 1;
+}
+.aix-next__send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-top: 12px;
+}
+.aix-next__send p {
+  color: rgb(0 0 0 / 0.72);
+  font-size: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .aix-next__built svg {
+    clip-path: inset(100% -4px 0);
+    transition:
+      clip-path 0.9s var(--sq-ease) calc(var(--i) * 90ms + 250ms),
+      transform 0.5s var(--sq-ease);
+  }
+  .js .aix-next__lot::after {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s linear calc(var(--i) * 90ms);
+  }
+  .js [data-in="on"] .aix-next__built svg {
+    clip-path: inset(-10% -4px 0);
+  }
+  .js [data-in="on"] .aix-next__lot::after {
+    transform: none;
+  }
+  .aix-next__yours path {
+    stroke-dasharray: 1;
+    animation: aix-build 0.7s var(--sq-ease-io) backwards;
+  }
+}
+@keyframes aix-build {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Closing */
+.aix-close {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  min-height: min(760px, 92svh);
+  padding-inline: var(--sq-pad);
+  background: var(--lb-blue);
+  color: #fff;
+}
+.aix-close__copy {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+  padding-block: 64px;
+}
+.aix-close h2 {
+  font-size: clamp(42px, 5vw, 88px);
+  line-height: 1.04;
+}
+.aix-close p {
+  max-width: 24em;
+  font-size: clamp(18px, 1.5vw, 23px);
+  line-height: 1.45;
+}
+.aix-close__art {
+  align-self: stretch;
+}
+.aix-close__art canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 340px;
+}
+
+@media (max-width: 899.98px) {
+  .aix-open__copy {
+    flex-direction: column;
+    align-items: start;
+  }
+  .aix-open h1 {
+    flex: initial;
+  }
+  .aix-quote,
+  .aix-look__grid,
+  .aix-close {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aix-quote {
+    grid-template-rows: 36% 1fr;
+  }
+  .aix-quote__pic {
+    height: 100%;
+  }
+  .aix-quote__panel {
+    align-self: start;
+    padding: 32px var(--sq-pad);
+  }
+  .aix-look article {
+    padding: 36px 0;
+  }
+  .aix-look article + article {
+    border-top: 1px solid #000;
+    border-left: 0;
+  }
+  .aix-draw {
+    max-width: 380px;
+  }
+  .aix-close__copy {
+    padding-bottom: 0;
+  }
+}

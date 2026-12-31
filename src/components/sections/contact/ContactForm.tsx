@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check } from "lucide-react";
 import { companies } from "@/lib/data";
 import { PillButton } from "@/components/ui/Button";
+import { PITCH_TOPIC, takePitch, type Pitch } from "@/lib/pitch";
 import { site } from "@/lib/site";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -11,14 +12,34 @@ type Status = "idle" | "sending" | "sent" | "error";
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 const SEND_TIMEOUT_MS = 15_000;
 
-const topics = ["General enquiry", "Partnerships", ...companies.map((c) => `About ${c.short}`)];
+const topics = ["General enquiry", "Partnerships", PITCH_TOPIC, ...companies.map((c) => `About ${c.short}`)];
 
 export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
   const [mailto, setMailto] = useState("");
+  const [pitch, setPitch] = useState<Pitch | null>(null);
   const form = useRef<HTMLFormElement>(null);
+
+  // Arriving from the AI page: start with the founder's own words, which they can still edit.
+  useEffect(() => {
+    const p = takePitch();
+    if (!p) return;
+    // Only the browser knows these answers, so they arrive after the first render.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPitch(p);
+    setStatus("idle");
+  }, []);
+  useEffect(() => {
+    if (!pitch || !form.current) return;
+    const set = (id: string, value: string) => {
+      form.current!.querySelector<HTMLInputElement>(`#${id}`)!.value = value;
+    };
+    set("organisation", pitch.organisation);
+    set("topic", PITCH_TOPIC);
+    set("message", pitch.message);
+  }, [pitch]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -67,6 +88,7 @@ export function ContactForm() {
       const res = (await r.json().catch(() => ({}))) as { success?: boolean | string };
       if (!r.ok || res.success !== true) throw new Error(String(r.status));
       setStatus("sent");
+      setPitch(null);
       form.current?.reset();
     } catch {
       // Delivery failed or timed out: offer the visitor's email app as a fallback so the enquiry isn't lost.
@@ -100,6 +122,7 @@ export function ContactForm() {
 
   return (
     <form ref={form} onSubmit={submit} noValidate className="grid gap-x-[var(--gutter)] gap-y-8 sm:grid-cols-2">
+      {pitch && <p className="text-[1.05rem] sm:col-span-2">We’ve filled in what you told us. Add your name and email, then send.</p>}
       <Field label="Name" name="name" autoComplete="name" required error={errors.name} />
       <Field label="Email" name="email" type="email" autoComplete="email" required error={errors.email} />
       <Field label="Organisation" name="organisation" autoComplete="organization" />
