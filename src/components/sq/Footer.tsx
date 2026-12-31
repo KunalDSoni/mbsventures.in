@@ -65,7 +65,7 @@ export function SqFooter() {
       </div>
       <div className="sq-footer__legal">
         <div className="sq-wrap" style={{ display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-          <span>© {new Date().getFullYear()} {site.name}</span>
+          <span>© {Math.max(2027, new Date().getFullYear())} {site.name}</span>
           <span>{facts.count} companies · {sectors.length} sectors · Since {facts.firstYear}</span>
         </div>
       </div>
