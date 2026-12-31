@@ -31,6 +31,23 @@ async function settle(page: Page) {
   await page.waitForTimeout(400);
 }
 
+/**
+ * Wait for the glide to a linked section to start and finish. It begins about a second after
+ * the new page appears, and any scroll closes the companies menu.
+ */
+async function glideFinished(page: Page) {
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await page.evaluate(async () => {
+    let last = window.scrollY;
+    let still = performance.now();
+    while (performance.now() - still < 500) {
+      await new Promise((r) => setTimeout(r, 50));
+      if (window.scrollY !== last) still = performance.now();
+      last = window.scrollY;
+    }
+  });
+}
+
 /** Scroll through the page so every scroll-triggered section initialises. */
 async function scrollThrough(page: Page) {
   await page.evaluate(async () => {
@@ -164,7 +181,8 @@ test.describe("navigation", () => {
     await expect(button).toBeFocused();
 
     await button.click();
-    await page.mouse.click(700, 850);
+    // The page margin, clear of the story cards, which are links
+    await page.mouse.click(8, 850);
     await expect(panel).toHaveAttribute("inert", "");
 
     // From another page, then again from the companies page itself
@@ -176,6 +194,11 @@ test.describe("navigation", () => {
       await expect(row).toHaveAttribute("data-open", "true");
       await expect(row).toBeInViewport();
       await expect(panel).toHaveAttribute("inert", "");
+      await glideFinished(page);
+      // The header hides on the way down; a scroll up brings it back
+      await page.mouse.wheel(0, -200);
+      await expect(page.locator("html")).toHaveAttribute("data-header", "shown");
+      await glideFinished(page);
     }
   });
 
