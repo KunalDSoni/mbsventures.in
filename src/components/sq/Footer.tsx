@@ -1,6 +1,7 @@
 import { TLink } from "@/components/ui/TLink";
 import { sectors, facts } from "@/lib/data";
 import { site } from "@/lib/site";
+import { CopyrightYear } from "./CopyrightYear";
 
 export function SqFooter() {
   const { email, phone } = site.contact;
@@ -65,7 +66,7 @@ export function SqFooter() {
       </div>
       <div className="sq-footer__legal">
         <div className="sq-wrap" style={{ display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-          <span>© {Math.max(2027, new Date().getFullYear())} {site.name}</span>
+          <span>© <CopyrightYear built={Math.max(2027, new Date().getFullYear())} /> {site.name}</span>
           <span>{facts.count} companies · {sectors.length} sectors · Since {facts.firstYear}</span>
         </div>
       </div>
